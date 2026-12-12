@@ -46,6 +46,14 @@ return {
         if name ~= "" then
           local stat = (vim.uv or vim.loop).fs_stat(name)
           if stat and stat.size > MAX_TS_FILESIZE then
+            -- Neovim 0.12 内置 ftplugin（lua/md/vim 等）会自动调用 vim.treesitter.start()，
+            -- 这里显式 stop（含 schedule 兜底）确保大文件真正关闭 Treesitter 高亮
+            pcall(vim.treesitter.stop, ev.buf)
+            vim.schedule(function()
+              if vim.api.nvim_buf_is_valid(ev.buf) then
+                pcall(vim.treesitter.stop, ev.buf)
+              end
+            end)
             return
           end
         end

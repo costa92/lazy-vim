@@ -101,12 +101,13 @@ The script therefore: (1) `git checkout`s the 6 query files back to upstream ori
 
 ### Mermaid 渲染（snacks.image × render-markdown）
 
-nvim 内的 mermaid 图由 `plugins/snacks.lua`（只开 `image`）经 `mmdc` 转 PNG，再用 kitty unicode 占位符以 `virt_lines` 挂在**闭合 ``` 行下方**。`render-markdown.nvim` 本身不画图。
+nvim 内的 mermaid 图由 `plugins/snacks.lua`（启用 `image`、`bigfile`、`quickfile`，`priority = 1000`）经 `mmdc` 转 PNG，再用 kitty unicode 占位符以 `virt_lines` 挂在**闭合 ``` 行下方**。`render-markdown.nvim` 本身不画图。
 
+- **外部依赖**：需安装 `imagemagick`（`magick`）与 `@mermaid-js/mermaid-cli`（`mmdc`，推荐 `PUPPETEER_SKIP_DOWNLOAD=1 npm install -g @mermaid-js/mermaid-cli`；使用 `nvm` 时切换 Node 版本需重装）；在 tmux 中需开启 `set -g allow-passthrough on`；终端需支持 Kitty Graphics Protocol（Kitty / WezTerm / Ghostty）。
 - **`render-markdown` 的 `code.border` 必须不是 `'hide'`**（当前 `'thin'`，见 `plugins/render-markdown-fix.lua`）。默认 `'hide'` 会用 `conceal_lines` 整行隐藏围栏行，挂在其上的图随之消失——且一切看似正常：`:checkhealth snacks` 全绿、kitty 对传图/放置都回 `OK`、`nvim_buf_get_extmarks` 里 `virt_lines` 也在，只是 TUI 一个占位符都不输出。
 - **snacks 是有意 `lazy = false`**。`image` 在 `BufReadPre` 时 setup，用 `ft = "markdown"` 懒加载会错过首个打开的 md。
-- `mmdc` 默认找 puppeteer 自带的 `chrome-headless-shell`，本机下载不下来；`snacks.lua` 的 `init` 把 `PUPPETEER_EXECUTABLE_PATH` 设成系统 `google-chrome`。
-- 图只在可见区域内生成；排查时用 `vim.fn.screenstring()` 看网格里有没有 `U+10EEEE` 占位符，比问"看到了什么"可靠。
+- `mmdc` 默认找 puppeteer 自带的 `chrome-headless-shell`，本机下载不下来；`snacks.lua` 的 `init` 会自动按候选列表探测系统 Chromium 系浏览器（含 macOS `/Applications/Google Chrome.app/...`、Chromium、Brave、Edge 等）并设置 `PUPPETEER_EXECUTABLE_PATH`。
+- 图只在可见区域内生成；排查时先看 `:checkhealth snacks` 确认 `mmdc`/`magick`/`kitty` 全绿，再用 `vim.fn.screenstring()` 看网格里有没有 `U+10EEEE` 占位符，比问"看到了什么"可靠。
 
 浏览器预览（`<leader>mp`，markdown-preview.nvim）是独立链路，自带 mermaid 10.2.3。其 `build` 必须先 `require("lazy").load(...)` 再调 `mkdp#util#install()`——懒加载插件 build 时不在 runtimepath，直接调会 `E117`。
 
@@ -120,4 +121,4 @@ Detailed keybinding references live in `docs/` (`navigation-keymaps.md`, `neo-tr
 
 ## Theme
 
-Active theme is set in `init.lua` (`tokyonight-night`). Alternatives (`gruvbox`, `catppuccin`) are installed but lazy-loaded; switch by editing `vim.cmd.colorscheme(...)` in `init.lua`.
+Active theme is set in `init.lua` (`tokyonight-night`). Alternative (`gruvbox`) is installed and lazy-loaded; switch by editing `vim.cmd.colorscheme(...)` in `init.lua`.

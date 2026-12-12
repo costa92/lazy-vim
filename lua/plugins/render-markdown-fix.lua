@@ -7,6 +7,8 @@ return {
   config = function()
     require("render-markdown").setup({
       latex = { enabled = false },
+      -- 走 Neovim 内置 LSP 补全通道，避免打开 .md 时 render-markdown 去 require("cmp") 误拉起整个 nvim-cmp 补全栈
+      completions = { lsp = { enabled = true } },
       -- 默认 'hide' 会整行隐藏 ``` 围栏行，snacks.image 挂在闭合围栏下的 mermaid 图随之不可见
       code = { border = "thin" },
       -- 让 avante.lua 依赖项声明的 Avante filetype 也渲染 markdown

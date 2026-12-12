@@ -2,7 +2,8 @@
 -- 依赖外部命令 mmdc（npm i -g @mermaid-js/mermaid-cli）与 magick。
 return {
   "folke/snacks.nvim",
-  -- 有意 eager：image 在 BufReadPre 时 setup，按 ft 懒加载会错过首个 md buffer
+  -- 有意 eager：image 在 BufReadPre 时 setup，bigfile/quickfile 也建议 priority = 1000
+  priority = 1000,
   lazy = false,
   init = function()
     -- puppeteer 自带的 chrome-headless-shell 下载不下来，改用系统已安装的 Chromium 系浏览器

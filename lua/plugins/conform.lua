@@ -15,8 +15,8 @@ return {
   config = function()
     require("conform").setup({
       formatters_by_ft = {
-        -- Go
-        go = { "goimports", "gofumpt", "gofmt" },
+        -- Go（gofumpt 是 gofmt 严格超集，无需再串联 gofmt）
+        go = { "goimports", "gofumpt" },
 
         -- Lua
         lua = { "stylua" },

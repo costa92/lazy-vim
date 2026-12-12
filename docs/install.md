@@ -72,7 +72,8 @@ brew install --cask font-jetbrains-mono-nerd-font
 | **Shell 脚本 lint** | `shellcheck` | `:MasonInstall shellcheck` |
 | **Docker lint** | `hadolint` | `:MasonInstall hadolint` |
 | **YAML lint** | `yamllint` | `:MasonInstall yamllint` |
-| **Markdown 预览** | `npm` + 自动装 markdown-preview.nvim 依赖 | 首次启动时自动拉 |
+| **Markdown 预览**（`<leader>mp`） | `npm` + 自动装 markdown-preview.nvim 依赖 | 首次启动时自动拉 |
+| **Markdown 内联渲染 `` ```mermaid ``** | `mmdc` + `imagemagick` + 系统 Chrome | `brew install imagemagick` + `PUPPETEER_SKIP_DOWNLOAD=1 npm i -g @mermaid-js/mermaid-cli`（需 Kitty / WezTerm / Ghostty） |
 | **AI 助手**（avante） | API key | 环境变量配 `ANTHROPIC_API_KEY` 等 |
 
 Mason 会自动拉绝大多数 LSP / 格式化器 / lint 工具，无需手动 `apt install`。
@@ -135,6 +136,7 @@ nvim
 - `:checkhealth mason` — Mason 能找到 PATH
 - `:checkhealth neotest` — 测试框架可用
 - `:checkhealth dap` — 调试器配置正常
+- `:checkhealth snacks` — `Snacks.image` 下 `kitty` / `magick` / `mmdc` 均为 ✅（用于 Markdown 内联渲染 Mermaid）
 
 ### 4. Neotest 补丁（自动应用）
 
@@ -209,6 +211,34 @@ export ANTHROPIC_API_KEY=sk-ant-...
 export OPENAI_API_KEY=sk-...
 ```
 然后重启终端和 nvim。
+
+### Markdown 中 `` ```mermaid `` 代码块无法渲染
+
+Neovim 内的 `` ```mermaid `` 图表由 `snacks.nvim`（`snacks.image` 模块）调用 `mmdc` 转 PNG，并通过 Kitty 图形协议贴在闭合围栏下方；按以下步骤逐项检查：
+
+1. **安装 `mmdc` 与 `imagemagick`**（跳过 Puppeteer 自带 Chromium 下载，直接复用本机已安装的 Chrome/Chromium，[lua/plugins/snacks.lua](../lua/plugins/snacks.lua) 会自动设置 `PUPPETEER_EXECUTABLE_PATH`）：
+   ```bash
+   # macOS
+   brew install imagemagick
+   PUPPETEER_SKIP_DOWNLOAD=1 npm install -g @mermaid-js/mermaid-cli
+
+   # Linux (Debian / Ubuntu)
+   sudo apt install -y imagemagick
+   PUPPETEER_SKIP_DOWNLOAD=1 npm install -g @mermaid-js/mermaid-cli
+   ```
+   > 若使用 `nvm` 管理 Node，切换 Node 版本后需在新版本下重新安装一次 `@mermaid-js/mermaid-cli`。
+2. **使用支持 Kitty 图形协议的终端**：需在 **Kitty**、**WezTerm** 或 **Ghostty** 中运行 `nvim`（macOS 自带 Terminal.app 不支持）。
+3. **如在 tmux 中使用**：需在 `~/.tmux.conf` 中开启透传并重载：
+   ```tmux
+   set -g allow-passthrough on
+   ```
+4. **验证与排障**：
+   - 在 Neovim 内执行 `:checkhealth snacks`，确认 `Snacks.image` 下的 `kitty`、`magick`、`mmdc` 均为 `✅ OK`。
+   - 手动测试命令行渲染是否正常：
+     ```bash
+     printf 'graph TD\n  A-->B\n' > /tmp/t.mmd && PUPPETEER_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" mmdc -i /tmp/t.mmd -o /tmp/t.png && ls -lh /tmp/t.png
+     ```
+   - 若不想在终端内联渲染，也可用 `<leader>mp` 在浏览器中预览 Markdown（内置 Mermaid 支持）。
 
 ### 配置改动后插件没重新加载
 

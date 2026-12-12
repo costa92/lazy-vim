@@ -66,7 +66,7 @@
 | 快捷键 | 功能描述 |
 |--------|----------|
 | `<C-b>` | 打开/关闭文件树 |
-| `<leader>ee` | 在文件树中定位当前文件 |
+| `<leader>nt` | 在文件树中定位当前文件 |
 | `<C-e>` | 显示缓冲区列表 (FZF) |
 | `]b` / `[b` | 切换到 下一个 / 上一个 缓冲区 (bufferline) |
 | `]B` / `[B` | 当前缓冲区标签 右移 / 左移 (bufferline) |
@@ -75,9 +75,11 @@
 | `<leader>fg` | 全局文本搜索 (FZF) |
 | `<leader>/` | 当前文件内搜索 (FZF) |
 | `<leader>s` | Treesitter 符号搜索 (FZF) |
-| `<leader>h` | 搜索历史 (FZF) |
-| `<leader>m` | 显示标记列表 (FZF) |
+| `<leader>fh` | 搜索历史 (FZF) |
+| `<leader>fM` | 显示标记列表 (FZF) |
 | `<leader>fj` | 浏览跳转历史 jumplist (FZF) |
+| `<leader>md` | Markdown 切换当前 buffer 内联渲染（含 `` ```mermaid ``，依赖见 `docs/install.md`） |
+| `<leader>mp` | Markdown 浏览器预览（支持 Mermaid） |
 
 ### Git 集成
 
