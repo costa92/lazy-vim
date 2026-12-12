@@ -1,6 +1,7 @@
 return {
   "mfussenegger/nvim-lint",
-  event = { "BufReadPre", "BufNewFile" },
+  event = { "BufWritePre", "BufWritePost" },
+  cmd = "Lint",
   config = function()
     local lint = require("lint")
 

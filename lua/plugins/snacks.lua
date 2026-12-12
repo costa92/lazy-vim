@@ -5,12 +5,30 @@ return {
   -- 有意 eager：image 在 BufReadPre 时 setup，按 ft 懒加载会错过首个 md buffer
   lazy = false,
   init = function()
-    -- puppeteer 自带的 chrome-headless-shell 下载不下来，改用系统 chrome
-    if not vim.env.PUPPETEER_EXECUTABLE_PATH and vim.fn.executable("google-chrome") == 1 then
-      vim.env.PUPPETEER_EXECUTABLE_PATH = vim.fn.exepath("google-chrome")
+    -- puppeteer 自带的 chrome-headless-shell 下载不下来，改用系统已安装的 Chromium 系浏览器
+    if not vim.env.PUPPETEER_EXECUTABLE_PATH then
+      local candidates = {
+        "google-chrome",
+        "chromium",
+        "chromium-browser",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        vim.fn.expand("~/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+        "/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+        "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+        "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+      }
+      for _, bin in ipairs(candidates) do
+        if vim.fn.executable(bin) == 1 then
+          vim.env.PUPPETEER_EXECUTABLE_PATH = vim.fn.exepath(bin)
+          break
+        end
+      end
     end
   end,
   opts = {
+    bigfile = { enabled = true },
+    quickfile = { enabled = true },
     image = { enabled = true },
   },
 }

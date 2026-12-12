@@ -55,18 +55,15 @@ vim.keymap.set("n", "<C-b>", "<Cmd>Neotree toggle<CR>", opt)
 vim.keymap.set("n", "<ESC>", vim.cmd.nohlsearch, { desc = "Clear Highlights" })
 
 -- 简化退出、保存文件
-vim.keymap.set({ "i", "x", "n", "s" }, "<C-q>", vim.cmd.quit, { desc = "Quit File" })
+vim.keymap.set({ "i", "x", "n", "s" }, "<C-q>", function()
+  local ok, err = pcall(vim.cmd.quit)
+  if not ok then
+    vim.notify(tostring(err), vim.log.levels.WARN)
+  end
+end, { desc = "Quit File" })
 vim.keymap.set({ "i", "x", "n", "s" }, "<C-s>", vim.cmd.write, { desc = "Save File" })
 
--- Go IDE
--- 绑定 Ctrl+i 快捷键执行 GoFillStruct
--- vim.keymap.set("n", "<C-i>", ":GoFillStruct<CR>", { desc = "Fill Struct in Go" })
-vim.keymap.set("n", "<leader>fe", ":GoIfErr<CR>", { desc = "[Go] Insert if err != nil" })
-vim.keymap.set("n", "<leader>gf", ":GoFillStruct<CR>", { desc = "[Go] Fill Struct" })
-vim.keymap.set("n", "<leader>fc", ":GoFillSwitch<CR>", { desc = "[Go] Fill Switch" })
-vim.keymap.set("n", "<leader>ta", ":GoAddTag<CR>", { desc = "[Go] Add Struct Tag" })
-vim.keymap.set("n", "<leader>tr", ":GoRmTag<CR>", { desc = "[Go] Remove Struct Tag" })
-vim.keymap.set("n", "<leader>tc", ":GoClearTag<CR>", { desc = "[Go] Clear Struct Tag" })
+-- Go IDE 快捷键已移至 lua/plugins/go-vim.lua（ft = "go" 作用域内），避免非 Go 文件误按报错
 
 -- 全局 gd 兜底 —— 只在 LSP 没接管时才会被执行
 --
@@ -143,12 +140,12 @@ vim.keymap.set("n", "<leader>td", function()
 end, { desc = "[Diagnostic] Toggle diagnostics" })
 
 -- FZF-Lua
-vim.keymap.set("n", "<C-e>", "<cmd>FzfLua buffers<CR>", { desc = "buffers" })
-vim.keymap.set("n", "<leader>r", "<cmd>FzfLua oldfiles<CR>", { desc = "mru" })   --mru: most recent used
-vim.keymap.set("n", "<leader>s", "<cmd>FzfLua treesitter<CR>", { desc = "mru" })   --mru: most recent used
+vim.keymap.set("n", "<C-e>", "<cmd>FzfLua buffers<CR>", { desc = "[FZF] Buffers" })
+vim.keymap.set("n", "<leader>r", "<cmd>FzfLua oldfiles<CR>", { desc = "[FZF] Recent files (MRU)" })
+vim.keymap.set("n", "<leader>s", "<cmd>FzfLua treesitter<CR>", { desc = "[FZF] Treesitter symbols" })
 vim.keymap.set("n", "<leader>fg", "<cmd>FzfLua live_grep<CR>", { desc = "[FZF] Live grep" }) -- 从 <leader>f 移来，避免整组 <leader>f* 前缀延迟
-vim.keymap.set("n", "<leader>h", "<cmd>FzfLua search_history<CR>", { desc = "lines" })
-vim.keymap.set("n", "<leader>m", "<cmd>FzfLua marks<CR>", { desc = "lines" })
+vim.keymap.set("n", "<leader>fh", "<cmd>FzfLua search_history<CR>", { desc = "[FZF] Search history" }) -- 从 <leader>h 移来，避免与 gitsigns <leader>h* 冲突
+vim.keymap.set("n", "<leader>fM", "<cmd>FzfLua marks<CR>", { desc = "[FZF] Marks" }) -- 从 <leader>m 移来，避免与 markdown <leader>md/<leader>mp 冲突
 
 -- 退出 nvim 前强制断开所有 LSP 和 DAP，避免 :q! 卡住等后台进程清理
 vim.api.nvim_create_autocmd("VimLeavePre", {
@@ -167,10 +164,10 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
     end)
   end,
 })
-vim.keymap.set("n", "<leader>o", "<cmd>FzfLua files<CR>", { desc = "Open file" })  -- 新增：快速打开文件
-vim.keymap.set("n", "<leader>gp", "<cmd>FzfLua git_commits<CR>", { desc = "lines" })
-vim.keymap.set("n", "<leader>gb", "<cmd>FzfLua git_bcommits<CR>", { desc = "lines" })
-vim.keymap.set("n", "<leader>gs", "<cmd>FzfLua git_status<CR>", { desc = "lines" })
+vim.keymap.set("n", "<leader>o", "<cmd>FzfLua files<CR>", { desc = "[FZF] Open file" })
+vim.keymap.set("n", "<leader>gp", "<cmd>FzfLua git_commits<CR>", { desc = "[FZF] Git commits" })
+vim.keymap.set("n", "<leader>gb", "<cmd>FzfLua git_bcommits<CR>", { desc = "[FZF] Git buffer commits" })
+vim.keymap.set("n", "<leader>gs", "<cmd>FzfLua git_status<CR>", { desc = "[FZF] Git status" })
 -- 修改：将 Ctrl+f 改为 leader+/ ，释放 Ctrl+f 用于向下滚动整屏
 vim.keymap.set("n", "<leader>/", "<cmd>FzfLua lgrep_curbuf<CR>", { desc = "Search in current buffer" })
 

@@ -18,8 +18,7 @@
 -- 触发：plugins/neotest.lua 的 build hook 在**当前 nvim 进程内** dofile 执行
 --       （需要 vim.treesitter，故不能再用独立 lua 解释器跑）。
 
-local home = os.getenv("HOME") or ""
-local repo = home .. "/.local/share/nvim/lazy/neotest-golang"
+local repo = vim.fn.stdpath("data") .. "/lazy/neotest-golang"
 local rel_dir = "lua/neotest-golang/queries/go"
 local base = repo .. "/" .. rel_dir
 local files = {
@@ -107,7 +106,7 @@ pcall(function()
 end)
 
 if not go_parser_ready() then
-  io.write("patch-neotest-golang: go parser 不可用，保持 upstream 原始查询\n")
+  vim.notify("patch-neotest-golang: go parser 不可用，保持 upstream 原始查询", vim.log.levels.INFO)
   return
 end
 
@@ -121,9 +120,9 @@ for _, name in ipairs(files) do
       local stripped = strip_statement_list(text)
       if compiles(stripped) then
         write(path, stripped)
-        io.write("patched (stripped statement_list): " .. name .. "\n")
+        vim.notify("patch-neotest-golang: patched (stripped statement_list): " .. name, vim.log.levels.INFO)
       else
-        io.write("patch-neotest-golang: " .. name .. " 剥离后仍无法编译，保持原样\n")
+        vim.notify("patch-neotest-golang: " .. name .. " 剥离后仍无法编译，保持原样", vim.log.levels.WARN)
       end
     end
   end

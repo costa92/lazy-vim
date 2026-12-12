@@ -6,6 +6,14 @@ return {
     "nvim-treesitter/nvim-treesitter",
   },
   ft = { "go", "gomod" },
+  keys = {
+    { "<leader>fe", "<cmd>GoIfErr<CR>", ft = "go", desc = "[Go] Insert if err != nil" },
+    { "<leader>gf", "<cmd>GoFillStruct<CR>", ft = "go", desc = "[Go] Fill Struct" },
+    { "<leader>fc", "<cmd>GoFillSwitch<CR>", ft = "go", desc = "[Go] Fill Switch" },
+    { "<leader>ta", "<cmd>GoAddTag<CR>", ft = "go", desc = "[Go] Add Struct Tag" },
+    { "<leader>tr", "<cmd>GoRmTag<CR>", ft = "go", desc = "[Go] Remove Struct Tag" },
+    { "<leader>tc", "<cmd>GoClearTag<CR>", ft = "go", desc = "[Go] Clear Struct Tag" },
+  },
   -- 不要用 update_all_sync()：会在前台串行执行 20+ 个 `go install ...@latest`，直接把 Neovim 界面卡死数分钟。
   -- 如需安装/更新 Go 辅助工具，在 Neovim 内手动执行 :GoInstallBinaries 或 :GoUpdateBinaries 即可。
   build = function()

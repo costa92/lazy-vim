@@ -13,17 +13,21 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
     ".env.production",
     ".env.test",
   },
-  callback = function()
-    -- 设置文件类型为 sh 以获得语法高亮
-    vim.bo.filetype = "sh"
+  callback = function(ev)
+    -- 使用独立 filetype 避免触发 bashls / shfmt 误报与误格式化，同时复用 bash 语法高亮
+    vim.bo[ev.buf].filetype = "dotenv"
+    pcall(vim.treesitter.language.register, "bash", "dotenv")
+    if not pcall(vim.treesitter.start, ev.buf, "bash") then
+      vim.bo[ev.buf].syntax = "sh"
+    end
 
     -- 设置 .env 文件特定的选项
-    vim.bo.commentstring = "# %s"
+    vim.bo[ev.buf].commentstring = "# %s"
 
     -- 设置特定的缩进选项
-    vim.bo.tabstop = 2
-    vim.bo.shiftwidth = 2
-    vim.bo.expandtab = true
+    vim.bo[ev.buf].tabstop = 2
+    vim.bo[ev.buf].shiftwidth = 2
+    vim.bo[ev.buf].expandtab = true
   end,
   desc = "设置 .env 文件类型和选项",
 })
@@ -32,8 +36,10 @@ vim.api.nvim_create_autocmd("BufWritePre", {
   group = dotenv_group,
   pattern = { ".env*", "*.env" },
   callback = function()
-    -- 移除行尾空白
-    vim.cmd([[silent! %s/\s\+$//e]])
+    -- 移除行尾空白，同时保留光标位置且不污染搜索寄存器
+    local view = vim.fn.winsaveview()
+    vim.cmd([[keeppatterns silent! %s/\s\+$//e]])
+    vim.fn.winrestview(view)
   end,
   desc = "清理 .env 文件的行尾空白",
 })

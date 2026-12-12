@@ -17,6 +17,21 @@ function M.setup_global()
   end
 end
 
+local cached_default_caps = nil
+local function get_default_capabilities()
+  if cached_default_caps then
+    return vim.deepcopy(cached_default_caps)
+  end
+  local caps = vim.lsp.protocol.make_client_capabilities()
+  local ok_cmp, cmp_lsp = pcall(require, "cmp_nvim_lsp")
+  if ok_cmp then
+    caps = cmp_lsp.default_capabilities(caps)
+  end
+  caps.textDocument.completion.completionItem.snippetSupport = true
+  cached_default_caps = caps
+  return vim.deepcopy(cached_default_caps)
+end
+
 -- 通用 LSP 服务器配置函数
 --
 -- 走 Neovim 0.11+ 原生路径（vim.lsp.config / vim.lsp.enable），不用
@@ -27,15 +42,10 @@ end
 -- config 会与插件 lsp/<name>.lua 提供的默认值深度合并，故各服务器文件只写差异项。
 function M.setup_server(server_name, config)
   config = config or {}
-  local default_caps = vim.lsp.protocol.make_client_capabilities()
-  local ok_cmp, cmp_lsp = pcall(require, "cmp_nvim_lsp")
-  if ok_cmp then
-    default_caps = cmp_lsp.default_capabilities(default_caps)
-  end
+  local default_caps = get_default_capabilities()
   config.capabilities = config.capabilities
       and vim.tbl_deep_extend("force", default_caps, config.capabilities)
     or default_caps
-  config.capabilities.textDocument.completion.completionItem.snippetSupport = true
 
   config.flags = config.flags or {}
   config.flags.debounce_text_changes = 200 -- 减少防抖时间
@@ -47,6 +57,7 @@ function M.setup_server(server_name, config)
     -- 禁用格式化功能，由 Conform 统一管理
     if server_name ~= "gopls" then
       client.server_capabilities.documentFormattingProvider = false
+      client.server_capabilities.documentRangeFormattingProvider = false
     end
 
     if user_on_attach then

@@ -6,8 +6,7 @@
 ------------------------------------------------------------------------------  
 -- 2. 文件与编码  
 ------------------------------------------------------------------------------  
-vim.g.encoding = "UTF-8"         -- Vim 内部使用 UTF-8 编码  
-vim.o.fileencoding = "utf-8"     -- 文件默认保存编码为 UTF-8  
+vim.o.fileencoding = "utf-8"     -- 文件默认保存编码为 UTF-8（Neovim 内部固定 UTF-8）  
 
 ------------------------------------------------------------------------------  
 -- 3. 光标与滚动  
@@ -18,17 +17,17 @@ vim.o.sidescrolloff = 8          -- 光标左右滚动时保留 8 列可见区�
 ------------------------------------------------------------------------------  
 -- 4. 行号与指示列  
 ------------------------------------------------------------------------------  
-vim.wo.number = true            -- 不显示绝对行号  
-vim.wo.relativenumber = false    -- 不显示相对行号  
-vim.wo.cursorline = false        -- 不高亮当前行  
-vim.o.signcolumn = "yes"         -- 始终显示左侧指示符符号列（诊断图标/Git/断点）
+vim.opt.number = true            -- 显示绝对行号
+vim.opt.relativenumber = false   -- 不显示相对行号
+vim.opt.cursorline = false       -- 不高亮当前行
+vim.opt.signcolumn = "yes"       -- 始终显示左侧指示符符号列（诊断图标/Git/断点）
 
 ------------------------------------------------------------------------------  
 -- 5. 折叠 (Folding)  
 ------------------------------------------------------------------------------  
 vim.opt.foldenable = true        -- 默认开启文件折叠
 vim.opt.foldnestmax = 1          -- 最大折叠层数为 1
-vim.wo.foldlevel = 1             -- 打开文件时折叠层级为 1
+vim.opt.foldlevel = 1            -- 打开文件时折叠层级为 1
 -- 折叠方式改用原生 vim.treesitter.foldexpr()，且只在有解析器的 buffer 上启用，
 -- 在 plugins/treesitter-fix.lua 的 FileType autocmd 里设置。
 -- 不再全局设 foldmethod=expr：main 分支已移除 nvim_treesitter#foldexpr()，
@@ -37,24 +36,19 @@ vim.wo.foldlevel = 1             -- 打开文件时折叠层级为 1
 ------------------------------------------------------------------------------  
 -- 6. 缩进与 Tab  
 ------------------------------------------------------------------------------  
-vim.o.tabstop = 4                -- Tab 显示为 4 个空格宽度  
-vim.bo.tabstop = 4  
-vim.o.softtabstop = 4            -- 插入模式下 Tab 的软宽度  
-vim.o.shiftround = true          -- >> << 时对齐到 shiftwidth 的倍数  
-vim.o.shiftwidth = 4             -- 自动缩进时每级缩进为 4 个空格  
-vim.bo.shiftwidth = 4  
-vim.o.expandtab = true           -- 将 Tab 转为空格  
-vim.bo.expandtab = true  
-vim.o.autoindent = true          -- 自动继承上一行缩进  
-vim.bo.autoindent = true  
-vim.o.smartindent = true         -- 根据语法自动缩进  
+vim.opt.tabstop = 4              -- Tab 显示为 4 个空格宽度
+vim.opt.softtabstop = 4          -- 插入模式下 Tab 的软宽度
+vim.opt.shiftround = true        -- >> << 时对齐到 shiftwidth 的倍数
+vim.opt.shiftwidth = 4           -- 自动缩进时每级缩进为 4 个空格
+vim.opt.expandtab = true         -- 将 Tab 转为空格
+vim.opt.autoindent = true        -- 自动继承上一行缩进
+vim.opt.smartindent = true       -- 根据语法自动缩进
 
 ------------------------------------------------------------------------------  
 -- 7. 文件自动保存与读取  
 ------------------------------------------------------------------------------  
-vim.o.autowrite = true           -- 切换 buffer 时自动保存  
-vim.o.autoread = true            -- 外部修改文件后自动重新加载  
-vim.bo.autoread = true  
+vim.opt.autowrite = true         -- 切换 buffer 时自动保存
+vim.opt.autoread = true          -- 外部修改文件后自动重新加载  
 
 ------------------------------------------------------------------------------  
 -- 8. 搜索  
@@ -81,9 +75,9 @@ vim.o.timeoutlen = 500           -- 等待映射连击的时间（毫秒）
 ------------------------------------------------------------------------------  
 -- 11. 窗口拆分与折行  
 ------------------------------------------------------------------------------  
-vim.o.splitbelow = true          -- 水平分割窗口时，新窗口显示在下方  
-vim.o.splitright = true          -- 垂直分割窗口时，新窗口显示在右侧  
-vim.wo.wrap = true               -- 自动折行
+vim.opt.splitbelow = true        -- 水平分割窗口时，新窗口显示在下方
+vim.opt.splitright = true        -- 垂直分割窗口时，新窗口显示在右侧
+vim.opt.wrap = true              -- 自动折行
 
 ------------------------------------------------------------------------------  
 -- 12. 缓冲区与鼠标支持  
@@ -113,8 +107,7 @@ vim.o.showmode = false          -- 不在状态栏显示当前模式（由插件
 ------------------------------------------------------------------------------  
 -- 15. 终端颜色与字符显示  
 ------------------------------------------------------------------------------  
-vim.o.termguicolors = true      -- 启用 24 位色  
-vim.opt.termguicolors = true  
+vim.opt.termguicolors = true     -- 启用 24 位色  
 vim.o.list = false              -- 不显示不可见字符  
 vim.o.listchars = "space:·,tab:··"  
                                 -- 定义空格和 Tab 的可见字符  

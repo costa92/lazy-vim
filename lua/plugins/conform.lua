@@ -16,7 +16,7 @@ return {
     require("conform").setup({
       formatters_by_ft = {
         -- Go
-        go = { "goimports", "gofmt" },
+        go = { "goimports", "gofumpt", "gofmt" },
 
         -- Lua
         lua = { "stylua" },
@@ -34,6 +34,7 @@ return {
         typescriptreact = { "prettierd", "prettier", stop_after_first = true },
 
         -- Web 相关
+        vue = { "prettierd", "prettier", stop_after_first = true },
         html = { "prettierd", "prettier", stop_after_first = true },
         css = { "prettierd", "prettier", stop_after_first = true },
         scss = { "prettierd", "prettier", stop_after_first = true },
@@ -50,10 +51,8 @@ return {
         bash = { "shfmt" },
       },
 
-      -- 格式化选项
-      format_on_save = {
-        -- 这些选项将传递给 conform.format()
-        timeout_ms = 500,
+      -- 异步保存后格式化：不阻塞 :w / <C-s> 写入与输入响应
+      format_after_save = {
         lsp_format = "fallback",
       },
 
@@ -72,7 +71,7 @@ return {
     vim.api.nvim_create_user_command("Format", function(args)
       local range = nil
       if args.count ~= -1 then
-        local end_line = vim.api.nvim_buf_get_lines(0, args.line2 - 1, args.line2, true)[1]
+        local end_line = vim.api.nvim_buf_get_lines(0, args.line2 - 1, args.line2, true)[1] or ""
         range = {
           start = { args.line1, 0 },
           ["end"] = { args.line2, end_line:len() },

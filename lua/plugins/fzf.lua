@@ -3,12 +3,11 @@ return {
     dependencies = {
         "nvim-tree/nvim-web-devicons",
     },
-    event = { "VeryLazy" },
+    cmd = "FzfLua",
     opts = {
         "default",
         -- LSP 配置优化
         lsp = {
-            timeout = 30000, -- 增加 LSP 超时时间到 30 秒
             async_or_timeout = 30000, -- 异步操作超时
             jump1 = true, -- 单个结果时直接跳转（新版本选项）
         },
@@ -50,9 +49,7 @@ return {
                 -- to disable, can also be set under 'git.status.preview_pager'
             },
             man = {
-                -- NOTE: remove the `-c` flag when using man-db
-                -- replace with `man -P cat %s | col -bx` on OSX
-                cmd             = "man -c %s | col -bx",
+                cmd = vim.fn.has("mac") == 1 and "man -P cat %s | col -bx" or "man -c %s | col -bx",
             },
             builtin = {
                 syntax          = true,         -- preview syntax highlight?
@@ -86,7 +83,6 @@ return {
                     -- by default the filename is added as last argument
                     -- if required, use `{file}` for argument positioning
                     ["svg"]       = { "chafa", "{file}" },
-                    ["jpg"]       = { "ueberzug" },
                 },
                 -- if using `ueberzug` in the above extensions map
                 -- set the default image scaler, possible scalers:

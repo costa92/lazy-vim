@@ -24,68 +24,70 @@ vim.g.maplocalleader = "\\"
 -- Setup lazy.nvim
 require("lazy").setup({
   spec = {
-    -- 核心插件 - 立即加载（最小化）
+    -- 注意：lazy.nvim 会忽略 import 行上的 event/cmd/ft/keys，
+    -- 所有懒加载触发器统一在对应 plugins/*.lua 文件内声明。
+
+    -- 核心插件
     { import = "plugins/tokyonight" },
     { import = "plugins/guess-indent" },
 
-    -- UI 插件 - 延迟加载
-    { import = "plugins/alpha", event = "VimEnter" },
-    { import = "plugins/gruvbox", lazy = true },
-    { import = "plugins/lualine", event = "VeryLazy" },
+    -- UI 插件
+    { import = "plugins/alpha" },
+    { import = "plugins/gruvbox" },
+    { import = "plugins/lualine" },
     { import = "plugins/bufferline" },
-    { import = "plugins/indent-blankline", event = "BufRead" },
-    { import = "plugins/notify", event = "VeryLazy" },
-    { import = "plugins/which-key", event = "VeryLazy" },
+    { import = "plugins/indent-blankline" },
+    { import = "plugins/notify" },
+    { import = "plugins/which-key" },
 
-    -- 编辑功能 - 按需加载（优化事件触发）
-    { import = "plugins/autopairs", event = "InsertEnter" },
-    { import = "plugins/comment", keys = { "gc", "gb" } }, -- 只在快捷键时加载
-    { import = "plugins/conform" }, -- 懒加载事件/命令/快捷键在插件内声明
-    { import = "plugins/surround", event = { "BufReadPost", "BufNewFile" } }, -- ys/cs/ds 环绕操作
+    -- 编辑功能
+    { import = "plugins/autopairs" },
+    { import = "plugins/comment" },
+    { import = "plugins/conform" },
+    { import = "plugins/surround" },
 
-    -- 代码检测和诊断 - 延迟加载
-    { import = "plugins/nvim-lint", event = { "BufReadPre", "BufNewFile" } },
-    { import = "plugins/diagnostics", event = "LspAttach" },
+    -- 代码检测和诊断
+    { import = "plugins/nvim-lint" },
+    { import = "plugins/diagnostics" },
 
-    -- 文件管理 - 按需加载
-    { import = "plugins/neo-tree", cmd = "Neotree" },
-    { import = "plugins/fzf", event = "VeryLazy" },
-    { import = "plugins/toggleterm", cmd = "ToggleTerm" },
+    -- 文件管理
+    { import = "plugins/neo-tree" },
+    { import = "plugins/fzf" },
+    { import = "plugins/toggleterm" },
 
-    -- LSP 和开发工具 - 延迟加载
-    { import = "plugins/mason", event = "VeryLazy" },
-    { import = "plugins/lsp", event = { "BufReadPre", "BufNewFile" } },
-    { import = "plugins/cmp", event = "InsertEnter" },
-    { import = "plugins/treesitter-fix" }, -- main 分支官方推荐 lazy=false
-    { import = "plugins/treesitter-textobjects", event = { "BufReadPost", "BufNewFile" } },
-    { import = "plugins/fidget", event = "LspAttach" }, -- LSP 进度提示
+    -- LSP 和开发工具
+    { import = "plugins/mason" },
+    { import = "plugins/lsp" },
+    { import = "plugins/cmp" },
+    { import = "plugins/treesitter-fix" },
+    { import = "plugins/treesitter-textobjects" },
+    { import = "plugins/fidget" },
 
-    -- 调试 / 测试 - 按键触发
-    { import = "plugins/dap" }, -- keys 在插件内声明
-    { import = "plugins/neotest" }, -- keys 在插件内声明
+    -- 调试 / 测试
+    { import = "plugins/dap" },
+    { import = "plugins/neotest" },
 
     -- 快速文件跳转
-    { import = "plugins/harpoon" }, -- keys 在插件内声明
+    { import = "plugins/harpoon" },
 
-    -- Git 集成 - 按需加载
-    { import = "plugins/gitsigns", event = { "BufReadPre", "BufNewFile" } },
-    { import = "plugins/blame", cmd = "BlameToggle" },
-    { import = "plugins/vim-fugitive", cmd = { "Git", "G" } },
+    -- Git 集成
+    { import = "plugins/gitsigns" },
+    { import = "plugins/blame" },
+    { import = "plugins/vim-fugitive" },
     { import = "plugins/lazygit" },
 
-    -- quickfix 增强 - 打开 quickfix 窗口时加载
-    { import = "plugins/bqf", ft = "qf" },
+    -- quickfix 增强
+    { import = "plugins/bqf" },
 
-    -- 语言特定 - 文件类型加载
-    { import = "plugins/go-vim", ft = "go" },
-    { import = "plugins/markdown", ft = "markdown" },
+    -- 语言特定
+    { import = "plugins/go-vim" },
+    { import = "plugins/markdown" },
     { import = "plugins/dotenv" },
 
-    -- 高级功能 - 最后加载
-    { import = "plugins/avante", event = "VeryLazy" },
-    { import = "plugins/root", event = "VeryLazy" },
+    -- 高级功能
+    { import = "plugins/root" },
     { import = "plugins/visual-multi" },
-    { import = "plugins/render-markdown-fix", ft = "markdown" },
+    { import = "plugins/render-markdown-fix" },
     { import = "plugins/snacks" },
   },
   -- Configure any other settings here. See the documentation for more details.
@@ -121,9 +123,8 @@ require("lazy").setup({
         "logipat", "netrw", "netrwPlugin", "netrwSettings", "netrwFileHandlers",
         "matchit", "tar", "tarPlugin", "rrhelper", "spellfile_plugin",
         "vimball", "vimballPlugin", "zip", "zipPlugin", "tutor", "rplugin",
-        "syntax", "synmenu", "optwin", "compiler", "bugreport", "ftplugin",
-        -- 新增禁用的插件
-        "matchparen", "shada_plugin", "man", "health", "editorconfig"
+        "synmenu", "optwin", "compiler", "bugreport",
+        "shada_plugin", "man",
       },
       -- 排除不应作为插件加载的路径
       paths = {

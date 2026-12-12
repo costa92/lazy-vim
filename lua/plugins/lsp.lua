@@ -1,47 +1,63 @@
--- plugins/lsp.lua - 主 LSP 配置文件
+-- plugins/lsp.lua - 主 LSP 配置文件（按 FileType 按需注册对应服务器）
+local ft_to_servers = {
+  go = { "gopls" },
+  gomod = { "gopls" },
+  gowork = { "gopls" },
+  gotmpl = { "gopls" },
+  javascript = { "vtsls" },
+  javascriptreact = { "vtsls" },
+  typescript = { "vtsls" },
+  typescriptreact = { "vtsls" },
+  vue = { "vtsls", "vue_ls" },
+  lua = { "lua_ls" },
+  yaml = { "yamlls" },
+  ["yaml.docker-compose"] = { "yamlls" },
+  ["yaml.gitlab"] = { "yamlls" },
+  html = { "html" },
+  templ = { "html" },
+  css = { "cssls" },
+  scss = { "cssls" },
+  less = { "cssls" },
+  json = { "jsonls" },
+  jsonc = { "jsonls" },
+  toml = { "taplo" },
+  sh = { "bashls" },
+  bash = { "bashls" },
+  zsh = { "bashls" },
+  markdown = { "marksman" },
+  ["markdown.mdx"] = { "marksman" },
+}
+
+local supported_filetypes = vim.tbl_keys(ft_to_servers)
+
 return {
   "neovim/nvim-lspconfig",
-  event = { "BufReadPre", "BufNewFile" },
+  ft = supported_filetypes,
   dependencies = {
-    -- mason 必须先于 lspconfig 加载：mason.setup 会把 ~/.local/share/nvim/mason/bin
-    -- 前插到 PATH，server 二进制才找得到；作为 dependency，lazy 保证按此顺序先加载。
-    "williamboman/mason.nvim",
-    "williamboman/mason-lspconfig.nvim",
     "hrsh7th/cmp-nvim-lsp", -- 提供完整补全 capabilities（resolveSupport / additionalTextEdits 等）
-    "b0o/schemastore.nvim", -- JSON schemas
+    "b0o/schemastore.nvim", -- JSON schemas（由 lsp/jsonls.lua 的 before_init 按需加载）
   },
-  opts = {
-    inlay_hints = { enabled = false },
-  },
+  init = function()
+    -- 直接把 mason/bin 前插到 PATH（<0.05ms），无需在打开首个文件时同步加载 mason.nvim 和 mason-lspconfig.nvim
+    local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
+    if not (vim.env.PATH or ""):find(mason_bin, 1, true) then
+      vim.env.PATH = mason_bin .. ":" .. (vim.env.PATH or "")
+    end
+  end,
   config = function()
-    -- 加载通用配置（注意：现在从 lsp 目录加载，不是 plugins.lsp）
     local lsp_common = require("lsp")
-
-    -- 设置全局 LSP 配置
     lsp_common.setup_global()
 
-    -- LSP 服务器列表
-    -- 每个服务器的差异配置放在 lua/lsp/<name>.lua，返回一个 vim.lsp.Config 表；
-    -- 没有对应文件的（taplo/marksman/vue_ls）直接用 nvim-lspconfig 自带默认值。
-    local servers = {
-      "gopls",      -- Go
-      "vtsls",      -- TypeScript/JavaScript + .vue 的 <script>（取代 ts_ls，两者不可共存）
-      "vue_ls",     -- Vue SFC，把 TS 请求转发给 vtsls
-      "lua_ls",     -- Lua
-      "yamlls",     -- YAML
-      "html",       -- HTML
-      "cssls",      -- CSS
-      "jsonls",     -- JSON
-      "taplo",      -- TOML
-      "bashls",     -- Bash/Shell
-      "marksman",   -- Markdown
-    }
+    local configured = {}
+    local function ensure_server(server)
+      if configured[server] then
+        return
+      end
+      configured[server] = true
 
-    for _, server in ipairs(servers) do
       local ok, config = pcall(require, "lsp." .. server)
       if not ok then
-        -- 只有"文件不存在"才回退到默认配置；配置文件自身的语法/运行错误必须抛出，
-        -- 否则服务器会静默退化成默认配置，自定义项全部失效且毫无迹象。
+        -- 只有"文件不存在"才回退到默认配置；配置文件自身的语法/运行错误必须抛出
         if not tostring(config):match("module 'lsp%.[%w_]+' not found") then
           error(config)
         end
@@ -50,9 +66,30 @@ return {
       lsp_common.setup_server(server, config)
     end
 
-    -- 注意：文件格式化已由 conform.nvim 统一管理
-    -- Go 格式化：gofmt + goimports（通过 Conform）
-    -- TS/JS 格式化：prettier/prettierd（通过 Conform）
-    -- 其他格式化也由 Conform 统一处理
-  end
+    local function ensure_for_ft(ft)
+      local servers = ft_to_servers[ft]
+      if not servers then
+        return
+      end
+      for _, server in ipairs(servers) do
+        ensure_server(server)
+      end
+    end
+
+    -- 为当前已打开的 buffer 立即注册对应 LSP
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.api.nvim_buf_is_loaded(buf) then
+        ensure_for_ft(vim.bo[buf].filetype)
+      end
+    end
+
+    -- 后续打开其他语言文件时按需注册对应 LSP
+    vim.api.nvim_create_autocmd("FileType", {
+      group = vim.api.nvim_create_augroup("LazyLspServerRegister", { clear = true }),
+      pattern = supported_filetypes,
+      callback = function(ev)
+        ensure_for_ft(vim.bo[ev.buf].filetype)
+      end,
+    })
+  end,
 }

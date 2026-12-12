@@ -15,6 +15,9 @@ return {
     "nvim-neo-tree/neo-tree.nvim",
     branch = "v3.x",
     cmd = "Neotree",
+    keys = {
+      { "<leader>nt", "<Cmd>Neotree reveal<CR>", desc = "[Neo-tree] Reveal current file" },
+    },
     -- 懒加载后 `vim .`/打开目录不再有人接管（netrw 已禁用、cmd 触发也不覆盖此场景）。
     -- 启动时若首个 buffer 是目录，就触发加载 neo-tree，由其 hijack_netrw_behavior 接管。
     init = function()
@@ -426,10 +429,9 @@ return {
         },
       })
 
-      vim.keymap.set("n", "<leader>ee", "<Cmd>Neotree reveal<CR>", { desc = "[Neo-tree] Reveal current file" })
-      
-      -- 禁用 Neo-tree 窗口中的 LSP 快捷键
+      -- 禁用 Neo-tree 窗口中的 LSP 快捷键（保留 git_status 窗口的 gr=git_revert_file）
       vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("NeoTreeDisableLspKeys", { clear = true }),
         pattern = { "neo-tree", "neo-tree-popup" },
         callback = function(ev)
           -- 用 vim.schedule 推迟到 neo-tree 自己设置完 buffer 映射之后再覆盖
@@ -438,7 +440,9 @@ return {
             local opts = { buffer = ev.buf, silent = true, nowait = true }
             -- 在 Neo-tree 中覆盖 LSP 快捷键为无操作
             vim.keymap.set("n", "gd", "<Nop>", opts)
-            vim.keymap.set("n", "gr", "<Nop>", opts)
+            if vim.b[ev.buf].neo_tree_source ~= "git_status" then
+              vim.keymap.set("n", "gr", "<Nop>", opts)
+            end
             vim.keymap.set("n", "gi", "<Nop>", opts)
             vim.keymap.set("n", "gD", "<Nop>", opts)
             vim.keymap.set("n", "K", "<Nop>", opts)

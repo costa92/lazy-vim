@@ -34,23 +34,35 @@ return {
       }
 
       local registry = require("mason-registry")
-      registry.refresh(function()
-        for _, name in ipairs(ensure_installed) do
-          local ok, pkg = pcall(registry.get_package, name)
-          if not ok then
-            vim.notify(("[mason] 未知的包名: %s"):format(name), vim.log.levels.WARN)
-          elseif not pkg:is_installed() then
-            pkg:install()
-          end
+      -- 先检查本地是否已有缺失包，全部已安装时跳过 registry.refresh() 减少启动期异步开销
+      local missing = {}
+      for _, name in ipairs(ensure_installed) do
+        local ok_installed, installed = pcall(registry.is_installed, name)
+        if not ok_installed or not installed then
+          missing[#missing + 1] = name
         end
-      end)
+      end
+
+      if #missing > 0 then
+        registry.refresh(function()
+          for _, name in ipairs(missing) do
+            local ok, pkg = pcall(registry.get_package, name)
+            if not ok then
+              vim.notify(("[mason] 未知的包名: %s"):format(name), vim.log.levels.WARN)
+            elseif not pkg:is_installed() then
+              pkg:install()
+            end
+          end
+        end)
+      end
     end,
   },
   -- Bridge between Mason and lspconfig
   {
     "williamboman/mason-lspconfig.nvim",
-    -- 无独立触发器：仅作为 nvim-lspconfig 的 dependency 被拉起（见 lsp.lua）
-    lazy = true,
+    -- 随 :Mason 按需加载（PATH 已由 plugins/lsp.lua 的 init 直接注入，避免阻塞首个文件打开）
+    cmd = { "Mason", "MasonInstall", "MasonUpdate", "LspInstall", "LspUninstall" },
+    dependencies = { "williamboman/mason.nvim" },
     opts = {
       -- 关闭自动 enable：默认为 true 时，mason-lspconfig 会用 vim.lsp.enable() 把所有
       -- 已安装的服务器以 lspconfig 原版默认配置拉起，绕过 plugins/lsp.lua，使 lua/lsp/

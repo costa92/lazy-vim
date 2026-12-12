@@ -25,13 +25,25 @@ return {
     -- "attempt to index local 'ctx' (a nil value)"。
 
     -- 为 .md 文件绑定 buffer-local 快捷键：切换当前 buffer 的 md 渲染
+    local function bind_md_toggle(buf)
+      vim.keymap.set("n", "<leader>md", "<cmd>RenderMarkdown buf_toggle<CR>", {
+        buffer = buf,
+        desc = "[Markdown] Toggle inline render (current buffer)",
+      })
+    end
+
+    -- 首个 markdown buffer 打开时 FileType 先于 config() 触发，这里为其立即补绑
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype == "markdown" then
+        bind_md_toggle(buf)
+      end
+    end
+
     vim.api.nvim_create_autocmd("FileType", {
+      group = vim.api.nvim_create_augroup("RenderMarkdownKeymaps", { clear = true }),
       pattern = "markdown",
       callback = function(ev)
-        vim.keymap.set("n", "<leader>md", "<cmd>RenderMarkdown buf_toggle<CR>", {
-          buffer = ev.buf,
-          desc = "[Markdown] Toggle inline render (current buffer)",
-        })
+        bind_md_toggle(ev.buf)
       end,
     })
   end,

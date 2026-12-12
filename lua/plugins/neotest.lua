@@ -8,7 +8,6 @@ return {
   dependencies = {
     "nvim-lua/plenary.nvim",
     "nvim-neotest/nvim-nio",
-    "antoinemadec/FixCursorHold.nvim",
     "nvim-treesitter/nvim-treesitter",
     {
       "fredrikaverpil/neotest-golang",
@@ -32,9 +31,18 @@ return {
         run_nearest_pending = true -- 本次跑完后由 auto_output consumer 自动弹输出
         require("neotest").run.run()
       end, desc = "[Test] Run nearest (auto output)" },
-    { "<leader>Tf", function() require("neotest").run.run(vim.fn.expand("%")) end, desc = "[Test] Run file" },
-    { "<leader>Td", function() require("neotest").run.run({ strategy = "dap" }) end, desc = "[Test] Debug nearest (DAP)" },
-    { "<leader>Ts", function() require("neotest").run.stop() end, desc = "[Test] Stop" },
+    { "<leader>Tf", function()
+        run_nearest_pending = false
+        require("neotest").run.run(vim.fn.expand("%"))
+      end, desc = "[Test] Run file" },
+    { "<leader>Td", function()
+        run_nearest_pending = false
+        require("neotest").run.run({ strategy = "dap" })
+      end, desc = "[Test] Debug nearest (DAP)" },
+    { "<leader>Ts", function()
+        run_nearest_pending = false
+        require("neotest").run.stop()
+      end, desc = "[Test] Stop" },
     { "<leader>To", function() require("neotest").output.open({ enter = true }) end, desc = "[Test] Show output" },
     { "<leader>Tp", function() require("neotest").output_panel.toggle() end, desc = "[Test] Toggle output panel" },
     { "<leader>TS", function() require("neotest").summary.toggle() end, desc = "[Test] Toggle summary" },

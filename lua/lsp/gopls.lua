@@ -14,6 +14,7 @@ return {
       },
       staticcheck = false,
       gofumpt = true,  -- 使用 gofumpt 格式化
+      directoryFilters = { "-.git", "-node_modules", "-.venv", "-dist" },
       -- 性能优化设置
       codelenses = {
         gc_details = false,

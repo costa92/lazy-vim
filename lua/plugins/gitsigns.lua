@@ -1,6 +1,6 @@
 return {
   "lewis6991/gitsigns.nvim",
-  event = "BufReadPre",
+  event = { "BufReadPre", "BufNewFile" },
   config = function()
     require('gitsigns').setup({
       signs = {
@@ -47,16 +47,16 @@ return {
           vim.keymap.set(mode, l, r, opts)
         end
 
-        -- 导航到上一个/下一个修改
+        -- 导航到上一个/下一个修改（使用 gitsigns v1+ nav_hunk，替代已废弃的 next_hunk/prev_hunk）
         map('n', ']c', function()
           if vim.wo.diff then return ']c' end
-          vim.schedule(function() gs.next_hunk() end)
+          vim.schedule(function() gs.nav_hunk('next') end)
           return '<Ignore>'
         end, {expr=true, desc = 'Next git change'})
 
         map('n', '[c', function()
           if vim.wo.diff then return '[c' end
-          vim.schedule(function() gs.prev_hunk() end)
+          vim.schedule(function() gs.nav_hunk('prev') end)
           return '<Ignore>'
         end, {expr=true, desc = 'Previous git change'})
 
@@ -66,7 +66,7 @@ return {
         map('v', '<leader>hs', function() gs.stage_hunk {vim.fn.line('.'), vim.fn.line('v')} end, { desc = '[Git] Stage hunk' })
         map('v', '<leader>hr', function() gs.reset_hunk {vim.fn.line('.'), vim.fn.line('v')} end, { desc = '[Git] Reset hunk' })
         map('n', '<leader>hS', gs.stage_buffer, { desc = '[Git] Stage buffer' })
-        map('n', '<leader>hu', gs.undo_stage_hunk, { desc = '[Git] Undo stage hunk' })
+        map('n', '<leader>hu', gs.stage_hunk, { desc = '[Git] Toggle stage / unstage hunk' })
         map('n', '<leader>hR', gs.reset_buffer, { desc = '[Git] Reset buffer' })
         map('n', '<leader>hp', gs.preview_hunk, { desc = '[Git] Preview hunk' })
         map('n', '<leader>hb', function() gs.blame_line{full=true} end, { desc = '[Git] Blame line' })
@@ -76,7 +76,7 @@ return {
         -- 切换显示
         map('n', '<leader>tb', gs.toggle_current_line_blame, { desc = '[Git] Toggle line blame' })
         -- <leader>td 是全局诊断开关；使用大写 D，避免 Git buffer 覆盖该功能。
-        map('n', '<leader>tD', gs.toggle_deleted, { desc = '[Git] Toggle deleted' })
+        map('n', '<leader>tD', gs.preview_hunk_inline, { desc = '[Git] Preview deleted inline' })
         map('n', '<leader>tg', gs.toggle_signs, { desc = '[Git] Toggle signs' })
 
         -- 文本对象
