@@ -6,8 +6,10 @@ return {
     "nvim-treesitter/nvim-treesitter",
   },
   ft = { "go", "gomod" },
-  build = function()  -- 修正构建命令
-    require("go.install").update_all_sync()
+  -- 不要用 update_all_sync()：会在前台串行执行 20+ 个 `go install ...@latest`，直接把 Neovim 界面卡死数分钟。
+  -- 如需安装/更新 Go 辅助工具，在 Neovim 内手动执行 :GoInstallBinaries 或 :GoUpdateBinaries 即可。
+  build = function()
+    require("go.install").update_all()
   end,
   config = function()
     require("go").setup({
