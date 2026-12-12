@@ -27,7 +27,14 @@ end
 -- config 会与插件 lsp/<name>.lua 提供的默认值深度合并，故各服务器文件只写差异项。
 function M.setup_server(server_name, config)
   config = config or {}
-  config.capabilities = config.capabilities or vim.lsp.protocol.make_client_capabilities()
+  local default_caps = vim.lsp.protocol.make_client_capabilities()
+  local ok_cmp, cmp_lsp = pcall(require, "cmp_nvim_lsp")
+  if ok_cmp then
+    default_caps = cmp_lsp.default_capabilities(default_caps)
+  end
+  config.capabilities = config.capabilities
+      and vim.tbl_deep_extend("force", default_caps, config.capabilities)
+    or default_caps
   config.capabilities.textDocument.completion.completionItem.snippetSupport = true
 
   config.flags = config.flags or {}

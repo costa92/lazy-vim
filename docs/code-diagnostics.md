@@ -39,6 +39,8 @@
 | `<leader>q` | 打开诊断 quickfix 列表 |
 | `<leader>td` | 全局开关诊断显示 |
 
+> 该键位在普通文件和 Git 文件中含义一致；Gitsigns 的“显示已删除行”已迁移到 `<leader>tD`。
+
 ## 代码质量检查
 
 ### 手动检测
@@ -141,16 +143,16 @@
 
 ### 配置文件编辑
 ```
-1. 编辑 YAML/JSON → yamllint/jsonlint 自动检测
-2. 格式问题 → 实时显示格式错误
-3. 批量查看 → <leader>xx 统一处理所有问题
+1. 编辑 YAML/JSON → LSP 提供 schema 校验和诊断
+2. 格式问题 → 使用 <leader>fm 格式化
+3. 批量查看 → <leader>xx 统一处理所有诊断
 ```
 
 ### 脚本开发
 ```
-1. 编写 Shell 脚本 → shellcheck 检测安全问题
-2. 最佳实践 → 自动提示更好的写法
-3. 问题修复 → 根据建议改进代码
+1. 编写 Shell 脚本 → bashls 提供语言诊断
+2. 使用 <leader>fm 调用 shfmt 格式化
+3. 如需 shellcheck，先在 nvim-lint.lua 中启用并安装工具
 ```
 
 ## 配置自定义

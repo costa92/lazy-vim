@@ -38,39 +38,7 @@ return {
       dockerfile = {},
     }
 
-    -- 自定义 linter 配置
-    lint.linters.golangcilint = {
-      cmd = "golangci-lint",
-      stdin = false,
-      args = {
-        "run",
-        "--out-format", "json",
-        "--path-prefix", function() return vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":h") end,
-      },
-      stream = "stdout",
-      ignore_exitcode = true,
-      parser = function(output, bufnr)
-        local decoded = vim.json.decode(output)
-        local diagnostics = {}
-        
-        if decoded and decoded.Issues then
-          for _, issue in ipairs(decoded.Issues) do
-            table.insert(diagnostics, {
-              lnum = (issue.Pos and issue.Pos.Line or 1) - 1,
-              col = (issue.Pos and issue.Pos.Column or 1) - 1,
-              end_lnum = (issue.Pos and issue.Pos.Line or 1) - 1,
-              end_col = (issue.Pos and issue.Pos.Column or 1) - 1,
-              severity = vim.diagnostic.severity.WARN,
-              message = issue.Text or "Unknown issue",
-              source = "golangci-lint",
-              code = issue.FromLinter or "unknown",
-            })
-          end
-        end
-        
-        return diagnostics
-      end,
-    }
+    -- golangcilint 直接使用 nvim-lint 内置实现（已自动适配 golangci-lint v1/v2 参数与空输出容错）
 
     -- 配置 yamllint
     lint.linters.yamllint.args = {

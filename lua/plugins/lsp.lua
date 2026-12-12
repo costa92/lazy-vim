@@ -7,6 +7,7 @@ return {
     -- 前插到 PATH，server 二进制才找得到；作为 dependency，lazy 保证按此顺序先加载。
     "williamboman/mason.nvim",
     "williamboman/mason-lspconfig.nvim",
+    "hrsh7th/cmp-nvim-lsp", -- 提供完整补全 capabilities（resolveSupport / additionalTextEdits 等）
     "b0o/schemastore.nvim", -- JSON schemas
   },
   opts = {

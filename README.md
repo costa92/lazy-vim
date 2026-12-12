@@ -35,7 +35,7 @@
 | `<C-q>` | 所有模式 | 退出文件 |
 | `<ESC>` | 普通模式 | 清除搜索高亮 |
 | `<S-n>` | 普通模式 | 切换行号显示 |
-| `<leader>i` | 普通模式 | 格式化当前文件 |
+| `<leader>fm` | 普通/可视模式 | 格式化当前文件或选区 |
 
 ### 窗口管理
 
@@ -73,7 +73,7 @@
 | `<leader>r` | 最近使用的文件 (FZF) |
 | `<leader>o` | 快速打开文件 (FZF) |
 | `<leader>fg` | 全局文本搜索 (FZF) |
-| `<C-f>` | 当前文件内搜索 (FZF) |
+| `<leader>/` | 当前文件内搜索 (FZF) |
 | `<leader>s` | Treesitter 符号搜索 (FZF) |
 | `<leader>h` | 搜索历史 (FZF) |
 | `<leader>m` | 显示标记列表 (FZF) |
@@ -87,6 +87,7 @@
 | `<leader>gb` | 当前文件的 Git 历史 |
 | `<leader>gs` | Git 状态 |
 | `<leader>b` | 切换 Git blame 显示 |
+| `<leader>tD` | 切换显示 Git 已删除行 |
 
 ### LSP (语言服务器) 功能
 
@@ -376,4 +377,3 @@ vim.cmd.colorscheme("gruvbox") -- 替代主题
 [chatgpt](https://chatgpt.com/c/67eb9e10-08d0-800d-bd6c-f08ffed1a384)
 
 ⭐️ 如果这个配置对你有帮助，请给它一个星标！
-

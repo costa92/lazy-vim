@@ -5,7 +5,7 @@
 -- 目录），查找由 Neovim 自身处理，手写缓存不再需要。
 return {
   cmd = { "gopls", "serve" },
-  root_markers = { "go.mod", ".git" },
+  root_markers = { "go.work", "go.mod", ".git" },
   settings = {
     gopls = {
       analyses = {

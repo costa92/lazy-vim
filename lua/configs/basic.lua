@@ -21,7 +21,7 @@ vim.o.sidescrolloff = 8          -- 光标左右滚动时保留 8 列可见区�
 vim.wo.number = true            -- 不显示绝对行号  
 vim.wo.relativenumber = false    -- 不显示相对行号  
 vim.wo.cursorline = false        -- 不高亮当前行  
-vim.wo.signcolumn = "no"         -- 不显示左侧指示符符号列  
+vim.o.signcolumn = "yes"         -- 始终显示左侧指示符符号列（诊断图标/Git/断点）
 
 ------------------------------------------------------------------------------  
 -- 5. 折叠 (Folding)  
@@ -83,8 +83,7 @@ vim.o.timeoutlen = 500           -- 等待映射连击的时间（毫秒）
 ------------------------------------------------------------------------------  
 vim.o.splitbelow = true          -- 水平分割窗口时，新窗口显示在下方  
 vim.o.splitright = true          -- 垂直分割窗口时，新窗口显示在右侧  
-vim.wo.wrap = true               -- 自动折行  
-vim.o.whichwrap = "<,>,[,]"      -- 光标在行首尾时允许向上一行或下一行移动  
+vim.wo.wrap = true               -- 自动折行
 
 ------------------------------------------------------------------------------  
 -- 12. 缓冲区与鼠标支持  
@@ -103,7 +102,7 @@ vim.opt.swapfile = false         -- 禁用交换文件
 ------------------------------------------------------------------------------  
 -- 14. 自动补全与提示  
 ------------------------------------------------------------------------------  
-vim.g.completeopt = "menu,menuone,noselect,noinsert"  
+vim.o.completeopt = "menu,menuone,noselect,noinsert"
                                 -- 设定自动补全选项  
 vim.o.shortmess = vim.o.shortmess .. "c"  
                                 -- 不将某些消息显示到补全菜单  

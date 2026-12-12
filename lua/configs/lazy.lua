@@ -40,7 +40,7 @@ require("lazy").setup({
     -- 编辑功能 - 按需加载（优化事件触发）
     { import = "plugins/autopairs", event = "InsertEnter" },
     { import = "plugins/comment", keys = { "gc", "gb" } }, -- 只在快捷键时加载
-    { import = "plugins/conform", cmd = "Format" }, -- 改为命令触发
+    { import = "plugins/conform" }, -- 懒加载事件/命令/快捷键在插件内声明
     { import = "plugins/surround", event = { "BufReadPost", "BufNewFile" } }, -- ys/cs/ds 环绕操作
 
     -- 代码检测和诊断 - 延迟加载
@@ -79,7 +79,7 @@ require("lazy").setup({
     -- 语言特定 - 文件类型加载
     { import = "plugins/go-vim", ft = "go" },
     { import = "plugins/markdown", ft = "markdown" },
-    { import = "plugins/dotenv", ft = { "sh", "bash" } },
+    { import = "plugins/dotenv" },
 
     -- 高级功能 - 最后加载
     { import = "plugins/avante", event = "VeryLazy" },
@@ -91,6 +91,7 @@ require("lazy").setup({
   -- Configure any other settings here. See the documentation for more details.
   -- colorscheme that will be used when installing plugins.
   install = { colorscheme = { "tokyonight" } },
+  rocks = { enabled = false }, -- 当前插件不依赖 luarocks，关闭检查避免 checkhealth 报错
   -- automatically check for plugin updates
   checker = {
     enabled = false,    -- 完全禁用更新检查

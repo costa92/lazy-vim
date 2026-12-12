@@ -18,7 +18,7 @@ Neovim 本身不渲染字体——图标由**终端的字体**决定。必须把
 |------|----------|
 | **iTerm2**（mac） | Settings → Profiles → Text → Font，选 `JetBrainsMono Nerd Font` |
 | **Alacritty** | 编辑 `~/.config/alacritty/alacritty.toml`（见下） |
-| **kitty** | 编辑 `~/.config/kitty/kitty.conf`：`font_family JetBrainsMono Nerd Font` |
+| **kitty** | 编辑 `~/.config/kitty/kitty.conf`：`font_family` 选 Nerd Font，或普通字体 + `symbol_map` 映射到 `Symbols Nerd Font Mono`（见下） |
 | **WezTerm** | `~/.wezterm.lua`：`font = wezterm.font('JetBrainsMono Nerd Font')` |
 | **GNOME Terminal**（Linux） | Preferences → 选中 Profile → Text → Custom font，选 Nerd Font |
 | **Windows Terminal** | Settings → Profile → Appearance → Font face |
@@ -33,6 +33,26 @@ style = "Regular"
 [font]
 size = 13.0
 ```
+
+kitty 示例（`~/.config/kitty/kitty.conf`，推荐用普通等宽字体 + `Symbols Nerd Font Mono` 的 `symbol_map`，避免手动打补丁）：
+
+```conf
+font_family Fira Code
+font_size 14.0
+
+# Nerd Font 全范围图标映射（需安装 Symbols Nerd Font Mono）
+symbol_map U+e000-U+e00a,U+ea60-U+ebeb,U+e0a0-U+e0c8,U+e0ca,U+e0cc-U+e0d7,U+e200-U+e2a9,U+e300-U+e3e3,U+e5fa-U+e6b7,U+e700-U+e8ef,U+ed00-U+efc1,U+f000-U+f2ff,U+f300-U+f381,U+f400-U+f533,U+f0001-U+f1af0 Symbols Nerd Font Mono
+
+# 初始窗口大小（不要用已失效的 new_os_window / os_window_size）
+remember_window_size no
+initial_window_width 80c
+initial_window_height 24c
+
+# 布局（注意复数 enabled_layouts）
+enabled_layouts tall:bias=50;full_size=1;mirrored=false
+```
+
+> 修改 `kitty.conf` 后按 `Ctrl+F5` 或执行 `killall -USR1 kitty` 可热重载；新增/修改 `symbol_map` 若图标缓存未刷新，完全重启一次 Kitty（`Cmd+Q` 后重开）即可。
 
 > 名字要用**字体全名**（含 `Nerd Font`）。装完若列表里搜不到，Linux 上跑 `fc-list | grep -i nerd` 确认已被系统识别；mac 上在「字体册」里搜一下。
 

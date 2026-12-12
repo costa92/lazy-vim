@@ -22,7 +22,9 @@
 |--------|----------|
 | `<space>tg` | 切换显示/隐藏 Git 状态标记 |
 | `<space>tb` | 切换显示/隐藏当前行的 Git blame 信息 |
-| `<space>td` | 切换显示/隐藏已删除的行 |
+| `<space>tD` | 切换显示/隐藏已删除的行（大写 `D`） |
+
+> `<space>td` 保留给全局诊断开关。Git 文件中也不会再被 Gitsigns 覆盖。
 
 ## Git Hunk 导航
 
@@ -171,6 +173,7 @@
 | `<space>hb` | 查看 blame |
 | `<space>tb` | 切换 blame 显示 |
 | `<space>tg` | 切换 Git 标记 |
+| `<space>tD` | 切换显示已删除行 |
 
 ### 快速操作
 

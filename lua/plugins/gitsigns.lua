@@ -75,7 +75,8 @@ return {
 
         -- 切换显示
         map('n', '<leader>tb', gs.toggle_current_line_blame, { desc = '[Git] Toggle line blame' })
-        map('n', '<leader>td', gs.toggle_deleted, { desc = '[Git] Toggle deleted' })
+        -- <leader>td 是全局诊断开关；使用大写 D，避免 Git buffer 覆盖该功能。
+        map('n', '<leader>tD', gs.toggle_deleted, { desc = '[Git] Toggle deleted' })
         map('n', '<leader>tg', gs.toggle_signs, { desc = '[Git] Toggle signs' })
 
         -- 文本对象

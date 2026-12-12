@@ -1,8 +1,17 @@
 return {
   'stevearc/conform.nvim',
   event = { "BufWritePre" },
-  cmd = { "ConformInfo" },
-  opts = {},
+  cmd = { "ConformInfo", "Format" },
+  keys = {
+    {
+      "<leader>fm",
+      function()
+        require("conform").format({ async = true, lsp_format = "fallback" })
+      end,
+      mode = { "n", "v" },
+      desc = "[Format] Format buffer",
+    },
+  },
   config = function()
     require("conform").setup({
       formatters_by_ft = {
@@ -45,7 +54,7 @@ return {
       format_on_save = {
         -- 这些选项将传递给 conform.format()
         timeout_ms = 500,
-        lsp_fallback = true,
+        lsp_format = "fallback",
       },
 
       -- 设置格式化器选项
@@ -69,12 +78,7 @@ return {
           ["end"] = { args.line2, end_line:len() },
         }
       end
-      require("conform").format({ async = true, lsp_fallback = true, range = range })
+      require("conform").format({ async = true, lsp_format = "fallback", range = range })
     end, { range = true })
-
-    -- 添加格式化快捷键
-    vim.keymap.set({ "n", "v" }, "<leader>fm", function()
-      require("conform").format({ async = true, lsp_fallback = true })
-    end, { desc = "[Format] Format buffer" })
   end
 }
