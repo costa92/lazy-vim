@@ -28,7 +28,8 @@ return {
     end
   end,
   opts = {
-    bigfile = { enabled = true },
+    -- 与 treesitter-fix.lua 的 500KB 阈值对齐，避免 500KB~1.5MB 生成文件/大 JSON 仍触发 LSP
+    bigfile = { enabled = true, size = 500 * 1024 },
     quickfile = { enabled = true },
     image = { enabled = true },
   },
