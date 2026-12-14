@@ -55,16 +55,6 @@ return {
       format_after_save = {
         lsp_format = "fallback",
       },
-
-      -- 设置格式化器选项
-      formatters = {
-        prettier = {
-          prepend_args = { "--tab-width", "2", "--single-quote" },
-        },
-        prettierd = {
-          prepend_args = { "--tab-width", "2", "--single-quote" },
-        },
-      },
     })
 
     -- 添加格式化命令

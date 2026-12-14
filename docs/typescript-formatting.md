@@ -28,19 +28,10 @@
 ## 格式化配置
 
 ### 默认格式化规则
-本配置只在 `conform.lua` 里给 prettier/prettierd 传了两个参数（`prepend_args`）：
-
-```javascript
-{
-  "tabWidth": 2,        // 缩进宽度为 2 个空格（--tab-width 2）
-  "singleQuote": true   // 使用单引号（--single-quote）
-}
-```
-
-其余项（`semi`、`trailingComma`、`printWidth`、`arrowParens` 等）均使用 **Prettier 自身默认值**（例如 Prettier 3 的 `trailingComma` 默认为 `all`），本配置未覆盖；如需自定义，在项目根目录放 `.prettierrc`。
+本配置不给 `prettierd` / `prettier` 传任何参数，规则完全来自项目里的 `.prettierrc`；项目没有配置文件时用 **Prettier 自身默认值**（2 空格缩进、双引号、带分号，Prettier 3 的 `trailingComma` 为 `all`）。
 
 ### 自定义配置
-在项目根目录创建 `.prettierrc` 或 `.prettierrc.json` 文件来覆盖默认配置：
+在项目根目录创建 `.prettierrc` 或 `.prettierrc.json` 文件来自定义规则：
 
 ```json
 {
@@ -55,8 +46,7 @@
 
 ### 保存时自动格式化
 配置已启用保存时自动格式化：
-- 保存文件时自动触发格式化（`:w` 或 `Ctrl+s`）
-- 超时时间：500ms
+- 保存文件后异步触发格式化（`:w` 或 `Ctrl+s`），不阻塞写入
 - 如果 Prettier 不可用，会回退到 LSP 格式化
 
 ### 支持的文件类型
@@ -149,7 +139,7 @@ function test(x, y) {
 ## 安装格式化工具
 
 ### 自动安装
-重启 Neovim 后，Mason 会自动安装：
+执行 `:Mason` 或 `scripts/deps.sh install` 时，Mason 会自动安装（清单在 `lua/configs/tools.lua`）：
 - `prettier`
 - `prettierd`
 - TypeScript LSP (`vtsls`)
@@ -166,7 +156,8 @@ function test(x, y) {
 然后搜索并安装：
 - `prettier`
 - `prettierd`
-- `typescript-language-server`
+- `vtsls`
+- `vue-language-server`
 - `html-lsp`
 - `css-lsp`
 
@@ -266,8 +257,7 @@ build
 ## 注意事项
 
 1. **保存时格式化**：
-   - 默认启用，保存时自动格式化
-   - 超时时间为 500ms
+   - 默认启用，保存后异步格式化
    - 如果格式化失败，文件仍会保存
 
 2. **格式化优先级**：
@@ -286,6 +276,6 @@ build
 ## 扩展阅读
 
 - [Prettier 官方文档](https://prettier.io/docs/en/)
-- [TypeScript LSP 配置](https://github.com/typescript-language-server/typescript-language-server)
+- [vtsls](https://github.com/yioneko/vtsls)
 - [Conform.nvim 文档](https://github.com/stevearc/conform.nvim)
 
