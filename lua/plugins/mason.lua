@@ -2,7 +2,7 @@ return {
   -- Mason for plugin management
   {
     "williamboman/mason.nvim",
-    -- 既是 lspconfig 的 dependency（随 LSP 加载），也保留命令触发让 :Mason 独立可用
+    -- 只由命令触发；mason/bin 的 PATH 由 plugins/lsp.lua 的 init 注入，开文件不需要加载它
     cmd = { "Mason", "MasonInstall", "MasonUpdate", "MasonLog", "MasonUninstall", "MasonUninstallAll" },
     opts = {
       ui = {
@@ -19,19 +19,8 @@ return {
       -- mason.nvim 本身没有 ensure_installed 选项（其 settings schema 里无此字段），
       -- 之前把工具列表写在 opts 里是无声无息被忽略的，这些 formatter 从未安装成功。
       -- 这里用 mason-registry 自己实现最小版本：只装缺的，已装的不动。
-      -- 注意：这里是 mason 的包名，不是 lspconfig 的服务器名。
-      local ensure_installed = {
-        -- Formatters（格式化工具，供 conform.nvim 调用）
-        "gofumpt",       -- Go formatter
-        "shfmt",         -- Shell formatter
-        "prettier",      -- JSON/YAML/Markdown/JS/TS formatter
-        "prettierd",     -- Prettier daemon (faster)
-        "stylua",        -- Lua formatter
-
-        -- Linters（代码检测工具）- 暂时禁用，使用系统安装的工具
-        -- "golangci-lint", "shellcheck", "yamllint", "luacheck",
-        -- "markdownlint", "hadolint",
-      }
+      -- Linters 不走 Mason，用系统安装的（见 scripts/deps.sh）。
+      local ensure_installed = require("configs.tools").mason_tools
 
       local registry = require("mason-registry")
       -- 先检查本地是否已有缺失包，全部已安装时跳过 registry.refresh() 减少启动期异步开销
@@ -71,19 +60,7 @@ return {
       automatic_enable = false,
 
       -- 只包含 LSP 服务器
-      ensure_installed = {
-        "gopls",        -- Go
-        "lua_ls",       -- Lua
-        "bashls",       -- Bash
-        "jsonls",       -- JSON
-        "marksman",     -- Markdown
-        "yamlls",       -- YAML
-        "taplo",        -- TOML
-        "vtsls",        -- TypeScript/JavaScript（取代 ts_ls，两者不可共存）
-        "vue_ls",       -- Vue SFC（依赖 vtsls 提供 <script> 的 TS 能力）
-        "html",         -- HTML
-        "cssls",        -- CSS
-      },
+      ensure_installed = require("configs.tools").lsp_servers,
     },
   },
 }
