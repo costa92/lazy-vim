@@ -89,17 +89,11 @@
 > 说明：`lua/plugins/nvim-lint.lua` 只在 `BufWritePost` 触发，未绑定"进入缓冲区/退出插入模式"等事件。
 
 ### 支持的检测工具
-> 当前 `nvim-lint.lua` 里只有 **Go** 生效，其余 linter 均被注释/禁用，需按下方"配置自定义"启用后才会运行。
+> 当前 `nvim-lint.lua` 里只启用了 **Go**；其他语言要按下方"配置自定义"添加后才会运行。
 
 | 语言 | 检测工具 | 状态 |
 |------|----------|------|
 | Go | golangci-lint | ✅ 启用（使用系统安装的 golangci-lint） |
-| Shell | shellcheck | ❌ 未启用（`nvim-lint.lua` 中已注释） |
-| YAML | yamllint | ❌ 未启用（同上） |
-| JSON | jsonlint | ❌ 未启用（同上） |
-| Lua | luacheck | ❌ 未启用（同上） |
-| Markdown | markdownlint | ❌ 未启用（同上） |
-| Dockerfile | hadolint | ❌ 未启用（显式禁用 `dockerfile = {}`） |
 
 ## 诊断标识说明
 
@@ -124,7 +118,7 @@
 1. **优先级处理**：错误 > 警告 > 提示 > 信息
 2. **批量修复**：`<leader>ca` 查看可用的自动修复
 3. **手动检测**：`<leader>l` 强制重新检测
-4. **工具管理**：`:Mason` 安装/更新检测工具
+4. **工具管理**：`:Mason` 管理 LSP 服务器与格式化器
 
 ### 搜索调试
 - 使用 `<leader>fS` 快速定位函数和变量（文档符号）
@@ -152,14 +146,13 @@
 ```
 1. 编写 Shell 脚本 → bashls 提供语言诊断
 2. 使用 <leader>fm 调用 shfmt 格式化
-3. 如需 shellcheck，先在 nvim-lint.lua 中启用并安装工具
 ```
 
 ## 配置自定义
 
 ### 添加新的 Linter
 1. 在 `lua/plugins/nvim-lint.lua` 中添加配置
-2. 更新 Mason 确保工具自动安装
+2. 在系统里装好该工具，并在 `scripts/deps.sh` 的 `DEPS` 表加一行
 3. 重启 Neovim 生效
 
 ### 调整检测频率
@@ -169,11 +162,11 @@
 ## 故障排除
 
 ### 常见问题
-- **Linter 未运行**：检查 `:Mason` 中工具是否已安装
+- **Linter 未运行**：跑 `scripts/deps.sh check` 确认工具已安装（linter 用系统安装的，不走 Mason）
 - **诊断不显示**：确认文件类型是否在支持列表中
 - **性能问题**：可临时禁用某些检测工具
 
 ### 调试命令
 - `:checkhealth` - 检查 Neovim 健康状态
 - `:LspInfo` - 查看 LSP 客户端状态
-- `:Mason` - 管理检测工具安装
+- `:Mason` - 管理 LSP 服务器与格式化器

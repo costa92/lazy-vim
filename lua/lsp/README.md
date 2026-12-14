@@ -7,7 +7,7 @@
 ```
 lua/
 ├── plugins/
-│   └── lsp.lua              # 服务器列表 + 统一 setup 循环
+│   └── lsp.lua              # 文件类型→服务器映射，按 FileType 注册
 └── lsp/                     # LSP 配置目录（独立于 plugins）
     ├── README.md            # 本说明文档
     ├── init.lua             # 通用工具和配置函数
@@ -23,17 +23,17 @@ lua/
 
 **注意**：LSP 配置文件位于 `lua/lsp/`，而不是 `lua/plugins/lsp/`，以避免 Lazy.nvim 的自动扫描警告。
 
-`taplo`（TOML）、`marksman`（Markdown）、`vue_ls`（Vue SFC）没有对应文件 —— 它们不需要任何自定义，直接用 nvim-lspconfig 自带默认值。**没有配置文件不等于没启用**，启用与否只看 `plugins/lsp.lua` 的 `servers` 列表。
+`taplo`（TOML）、`marksman`（Markdown）、`vue_ls`（Vue SFC）没有对应文件 —— 它们不需要任何自定义，直接用 nvim-lspconfig 自带默认值。**没有配置文件不等于没启用**，启用与否只看 `plugins/lsp.lua` 的 `ft_to_servers` 表。
 
 ## 工作原理
 
 ### 1. 主配置文件 (`plugins/lsp.lua`)
 
 - 调用 `setup_global()` 设置全局 LSP 行为
-- 定义 `servers` 列表
-- 循环加载每个服务器的配置文件并 setup
+- 定义 `ft_to_servers`（文件类型 → 服务器名）
+- 打开对应文件类型时，加载该服务器的配置文件并 setup（每个服务器只做一次）
 
-循环只把「模块不存在」当作回退默认配置的理由；配置文件自身的语法或运行错误会**直接抛出**。这是刻意为之：静默吞掉错误会让服务器退化成默认配置而毫无迹象，极难排查。
+加载时只把「模块不存在」当作回退默认配置的理由；配置文件自身的语法或运行错误会**直接抛出**。这是刻意为之：静默吞掉错误会让服务器退化成默认配置而毫无迹象，极难排查。
 
 ### 2. 通用模块 (`lsp/init.lua`)
 
@@ -62,7 +62,7 @@ return {
 
 ### 步骤 1：创建配置文件（可选）
 
-在 `lua/lsp/` 下创建，例如 `pyright.lua`。文件名必须与 `servers` 列表里的名字一致：
+在 `lua/lsp/` 下创建，例如 `pyright.lua`。文件名必须与 `ft_to_servers` 里的服务器名一致：
 
 ```lua
 -- lsp/pyright.lua
@@ -79,32 +79,22 @@ return {
 
 无自定义需求可以跳过这步。
 
-### 步骤 2：添加到服务器列表
+### 步骤 2：映射文件类型
 
-编辑 `lua/plugins/lsp.lua`：
+编辑 `lua/plugins/lsp.lua` 的 `ft_to_servers`：
 
 ```lua
-local servers = {
-  "gopls",
-  "vtsls",
-  -- ... 其他服务器
-  "pyright",  -- 添加新服务器
+local ft_to_servers = {
+  -- ... 其他文件类型
+  python = { "pyright" },  -- 添加新服务器
 }
 ```
 
 ### 步骤 3：安装 LSP 服务器
 
-编辑 `lua/plugins/mason.lua`，加到 **mason-lspconfig** 的 `ensure_installed`（用 lspconfig 服务器名）：
+在 `lua/configs/tools.lua` 的 `lsp_servers` 里加一行（用 lspconfig 服务器名）。执行 `:Mason` 或 `scripts/deps.sh install` 时安装。
 
-```lua
-ensure_installed = {
-  "gopls",
-  -- ...
-  "pyright",
-}
-```
-
-⚠️ 别加到 mason.nvim 那个 spec 里 —— **mason.nvim 没有 `ensure_installed` 选项**，写进去会被静默忽略。该文件里 formatter/linter 的安装是在 `config` 中用 `mason-registry` 自行实现的，且用的是 **mason 包名**（如 `prettierd`），与 mason-lspconfig 的服务器名不是一套。
+⚠️ 别加到 `mason_tools` —— 那份用的是 **mason 包名**（如 `prettierd`），与 lspconfig 服务器名不是一套。
 
 ## 修改现有 LSP 配置
 
@@ -157,7 +147,7 @@ return {
 
 **所有文件格式化统一由 `conform.nvim` 管理**，不在 LSP 配置中处理。`setup_server` 会对 gopls 以外的服务器关闭 `documentFormattingProvider`。
 
-- Go: gofmt + goimports（通过 Conform）
+- Go: goimports + gofumpt（通过 Conform）
 - TS/JS: prettier/prettierd（通过 Conform）
 - 其他语言: 见 `lua/plugins/conform.lua`
 
@@ -189,8 +179,8 @@ return {
 
 ### 添加新服务器后不工作
 
-1. 确认已加入 `plugins/lsp.lua` 的 `servers` 列表
-2. 确认已加入 mason-lspconfig 的 `ensure_installed`
+1. 确认文件类型已在 `plugins/lsp.lua` 的 `ft_to_servers` 里映射到该服务器
+2. 确认已加入 `lua/configs/tools.lua` 的 `lsp_servers` 并已安装（`scripts/deps.sh check`）
 3. 确认配置文件名与服务器名完全一致
 4. 重启 Neovim（lazy 加载的插件配置只在启动时应用，`:source` 无效）
 

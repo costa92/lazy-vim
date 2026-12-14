@@ -4,9 +4,7 @@
 
 ## 前置要求
 
-在 `:Mason` 里安装对应语言的调试适配器：
-- **Go**：`delve`
-- **前端/JS/TS**（可选）：`js-debug-adapter`
+Go 调试需要 `dlv` 在 `PATH` 上：`go install github.com/go-delve/delve/cmd/dlv@latest`（`scripts/deps.sh install` 会装）。
 
 ## 断点
 

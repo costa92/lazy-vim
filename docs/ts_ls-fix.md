@@ -1,8 +1,5 @@
 # TypeScript / Vue LSP：从 ts_ls 迁移到 vtsls + vue_ls
 
-> 本文原为 `ts_ls` 的 `root_dir` 崩溃修复记录（2025-10-29）。该问题与该服务器均已不再适用，
-> 原内容整体作废，见下方「历史问题的现状」。
-
 ## 当前方案
 
 | 文件类型 | 承载服务器 |
@@ -12,7 +9,7 @@
 
 - `lua/lsp/vtsls.lua` —— vtsls 配置，含 `@vue/typescript-plugin`
 - `vue_ls` 无自定义配置文件，直接用 nvim-lspconfig 自带默认值
-- 两者都在 `lua/plugins/lsp.lua` 的 `servers` 列表里
+- 两者都在 `lua/plugins/lsp.lua` 的 `ft_to_servers` 表里
 
 ### 为什么必须是两个服务器
 
@@ -30,7 +27,7 @@
 
 nvim-lspconfig 的 `lsp/vtsls.lua` 明确写着 *"It is not recommended to enable both `vtsls`
 and `ts_ls` at the same time"*。故 `lua/lsp/ts_ls.lua` 已删除，`plugins/lsp.lua` 与
-mason-lspconfig 的 `ensure_installed` 里也都不再有 `ts_ls`。
+`lua/configs/tools.lua` 的 `lsp_servers` 里也都不再有 `ts_ls`。
 
 注意 mason-lspconfig 的 `automatic_enable` 默认为 `true`，会把**所有已安装**的服务器
 自动 enable —— 只要 `typescript-language-server` 这个包还在，ts_ls 就会被悄悄拉起来和
@@ -38,31 +35,11 @@ vtsls 打架。`plugins/mason.lua` 里已显式设为 `false`。
 
 ## 依赖安装
 
-```vim
-:MasonInstall vtsls vue-language-server
-```
+`vtsls` 与 `vue_ls` 在 `lua/configs/tools.lua` 的 `lsp_servers` 里，执行 `:Mason` 或
+`scripts/deps.sh install` 时安装。
 
-两者也在 `plugins/mason.lua` 的 mason-lspconfig `ensure_installed` 列表里，会自动安装。
-
-## 历史问题的现状
-
-原记录的问题是 nvim-lspconfig 的 `lsp/ts_ls.lua` 把 `root_markers` 写成嵌套表：
-
-```lua
-root_markers = vim.fn.has('nvim-0.11.3') == 1 and { root_markers, { '.git' } } or ...
-```
-
-在 Neovim 0.12.0-dev 上导致 `vim/fs.lua: invalid value (table) at index 2 in table for 'concat'`。
-
-**该问题在 Neovim 0.12.1 上已不复现** —— 嵌套表是 `vim.fs.root()` 的优先级分组语法，
-上游已正常支持：
-
-```vim
-:lua =vim.fs.root(vim.fn.getcwd(), { { "package-lock.json" }, { ".git" } })
-```
-
-返回正常路径而非报错。因此 `lua/lsp/vtsls.lua` **没有**重写 `root_dir`，直接使用
-nvim-lspconfig 自带的实现（它还带有 Deno 项目排除逻辑，手写覆盖反而会丢掉）。
+`lua/lsp/vtsls.lua` 没有重写 `root_dir`，直接使用 nvim-lspconfig 自带的实现（它带有
+Deno 项目排除逻辑，手写覆盖反而会丢掉）。
 
 ## 验证
 
@@ -79,10 +56,11 @@ nvim-lspconfig 自带的实现（它还带有 Deno 项目排除逻辑，手写�
 ## 相关文件
 
 - `lua/lsp/vtsls.lua` —— vtsls 配置
-- `lua/plugins/lsp.lua` —— 服务器列表与统一 setup
-- `lua/plugins/mason.lua` —— `automatic_enable = false` 与安装列表
+- `lua/plugins/lsp.lua` —— 文件类型到服务器的映射与统一 setup
+- `lua/plugins/mason.lua` —— `automatic_enable = false`
+- `lua/configs/tools.lua` —— 安装清单
 - `docs/gopls-fix.md` —— 另一个 LSP 专项排查记录
 
 ## 更新日期
 
-2026-07-21
+2026-12-14

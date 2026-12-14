@@ -148,7 +148,7 @@ gopls 报 `packages.Load error` / `no package metadata` 时的排查见 [`docs/g
 
 ### 调试 (DAP)
 
-基于 `nvim-dap` + `nvim-dap-ui` + `nvim-dap-go`。Go 调试需先在 `:Mason` 安装 `delve`。完整文档见 [`docs/dap-keymaps.md`](docs/dap-keymaps.md)。
+基于 `nvim-dap` + `nvim-dap-ui` + `nvim-dap-go`。Go 调试需要 `dlv`（`scripts/deps.sh install` 会装）。完整文档见 [`docs/dap-keymaps.md`](docs/dap-keymaps.md)。
 
 | 快捷键 | 功能描述 |
 |--------|----------|
@@ -276,13 +276,13 @@ gopls 报 `packages.Load error` / `no package metadata` 时的排查见 [`docs/g
 
 | 项 | 版本 |
 |---|---|
-| Neovim | **≥ 0.10**（推荐 0.11+） |
+| Neovim | **≥ 0.12** |
 | Git | 任意较新版本 |
 | Nerd Font | v3.0+（终端字体） |
 | ripgrep / fd | FZF 必需 |
-| C 编译器 | Treesitter parser 编译 |
+| C 编译器 + `tree-sitter` CLI ≥ 0.26.1 | Treesitter parser 编译 |
 
-按需装：`go`（Go 开发）、`node`（TS/前端）、`delve`（Go 调试，通过 Mason）。
+按需装：`go`（Go 开发）、`node`（TS/前端）、`dlv`（Go 调试）。
 
 ## 🛠️ 安装步骤
 
@@ -299,9 +299,8 @@ nvim
 ```
 
 首次启动后还需：
-1. `:TSInstall go lua bash json yaml markdown typescript tsx` 装 Treesitter parser
-2. `:MasonInstall gopls delve golangci-lint shellcheck stylua prettier` 装 LSP/工具链
-3. `:checkhealth` 验证环境就绪
+1. `scripts/deps.sh install` 装齐外部工具、Mason 包与 Treesitter parser（`scripts/deps.sh check` 只检查）
+2. `:checkhealth` 验证环境就绪
 
 **完整安装文档（含外部依赖清单、验证清单、常见问题排查）见 [`docs/install.md`](docs/install.md)**。
 

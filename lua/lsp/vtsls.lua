@@ -1,7 +1,7 @@
 -- vtsls：TypeScript/JavaScript 语言服务器，同时承载 .vue 里 <script> 的 TS 能力
 --
 -- 与本目录其它文件不同，这里直接返回 vim.lsp.Config 表（不是 function(setup_server)），
--- 因为 vtsls/vue_ls 走 Neovim 0.11+ 原生路径，见 lsp/init.lua 的 setup_native_server。
+-- 因为 vtsls/vue_ls 走 Neovim 0.11+ 原生路径，见 lsp/init.lua 的 setup_server。
 --
 -- 两条硬约束（来自 nvim-lspconfig 的 lsp/vtsls.lua 与 lsp/vue_ls.lua 说明）：
 --   1. vtsls 与 ts_ls 不可同时启用，故 plugins/lsp.lua 的列表里已移除 ts_ls。

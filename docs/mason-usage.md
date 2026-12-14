@@ -21,51 +21,17 @@ Mason 是 Neovim 的包管理器，用于自动安装和管理 LSP 服务器、l
 
 ### 自动安装的工具
 
-#### LSP 服务器 (mason-lspconfig)
-```lua
-ensure_installed = { 
-  "gopls",        -- Go
-  "lua_ls",       -- Lua  
-  "bashls",       -- Bash
-  "jsonls",       -- JSON
-  "marksman",     -- Markdown
-  "yamlls",       -- YAML
-  "taplo",        -- TOML
-  "vtsls",        -- TypeScript/JavaScript（取代 ts_ls，两者不可共存）
-  "vue_ls",       -- Vue SFC（依赖 vtsls 提供 <script> 的 TS 能力）
-  "html",         -- HTML
-  "cssls",        -- CSS
-}
-```
+清单只有一份，在 `lua/configs/tools.lua`：
 
-⚠️ 这份列表属于 **mason-lspconfig**，用的是 lspconfig 服务器名。同文件里 mason.nvim 那个 spec **没有** `ensure_installed` 选项，formatter 的安装是在其 `config` 里用 `mason-registry` 自行实现的，用的是 mason 包名。两者不要混。
+| 字段 | 内容 | 名字用哪一套 |
+|------|------|-------------|
+| `lsp_servers` | LSP 服务器，交给 mason-lspconfig 的 `ensure_installed` | lspconfig 服务器名（如 `vue_ls`） |
+| `mason_tools` | 格式化器，由 `plugins/mason.lua` 的 `config` 用 `mason-registry` 安装 | mason 包名（如 `prettierd`） |
 
-另外 mason-lspconfig 的 `automatic_enable` 已显式设为 `false`：默认 `true` 会把所有已安装服务器以 lspconfig 原版默认配置自动启用，绕过 `plugins/lsp.lua`，并连带启用已安装但不该启用的 `ts_ls`（与 `vtsls` 冲突）。
-
-#### 格式化工具 (mason.nvim)
-在 `lua/plugins/mason.lua` 的 `config` 函数里，用 `mason-registry` 自行安装（**不是** `opts.ensure_installed`）：
-
-```lua
-local ensure_installed = {
-  "gofumpt",       -- Go formatter
-  "shfmt",         -- Shell formatter
-  "prettier",      -- JSON/YAML/Markdown/JS/TS formatter
-  "prettierd",     -- Prettier 守护进程（更快）
-  "stylua",        -- Lua formatter
-}
-```
-
-之所以要自己实现：**mason.nvim 的 settings schema 里根本没有 `ensure_installed` 字段**，写在 `opts` 里会被静默忽略，上述 formatter 曾因此长期处于未安装状态。
-
-#### 注释掉的 Linters（使用系统版本）
-```lua
--- "golangci-lint", -- Go linter
--- "shellcheck",    -- Shell script linter
--- "yamllint",      -- YAML linter
--- "luacheck",      -- Lua linter
--- "markdownlint",  -- Markdown linter
--- "hadolint",      -- Dockerfile linter
-```
+- **mason.nvim 的 settings schema 里没有 `ensure_installed` 字段**，写在 `opts` 里会被静默忽略，所以格式化器是自己用 `mason-registry` 装的。
+- mason-lspconfig 的 `automatic_enable` 显式设为 `false`：默认 `true` 会把所有已安装服务器以 lspconfig 原版默认配置自动启用，绕过 `plugins/lsp.lua`，并连带启用已安装但不该启用的 `ts_ls`（与 `vtsls` 冲突）。
+- 两个插件都只由 `:Mason` 等命令触发，打开文件时不加载。清单里缺的包在执行 `:Mason` 或 `scripts/deps.sh install` 时才安装。
+- Linter 不走 Mason，用系统安装的（见 `scripts/deps.sh` 的 `DEPS` 表）。
 
 ## 手动安装工具
 
@@ -78,18 +44,6 @@ local ensure_installed = {
 ### 2. 通过命令行安装
 ```vim
 :MasonInstall <tool-name>
-```
-
-### 3. 常用工具安装示例
-```vim
-:MasonInstall golangci-lint
-:MasonInstall shellcheck
-:MasonInstall yamllint
-:MasonInstall luacheck
-:MasonInstall markdownlint
-:MasonInstall hadolint
-:MasonInstall eslint_d
-:MasonInstall pylint
 ```
 
 ## 工具分类
@@ -119,41 +73,12 @@ local ensure_installed = {
 | JSON/YAML/Markdown | prettier | ✅ 自动安装 |
 | Lua | stylua | ✅ 自动安装 |
 | Python | black/isort | 🔧 手动安装 |
-| JavaScript/TypeScript | prettier | ✅ 已安装 |
+| JavaScript/TypeScript | prettierd / prettier | ✅ 自动安装 |
 
 ### 代码检测工具 (Linters)
 | 语言 | Linter | 状态 | 配置位置 |
 |------|--------|------|----------|
-| Go | golangci-lint | ✅ 启用（系统安装） | nvim-lint.lua:10 |
-| Shell | shellcheck | ❌ 未启用（已注释） | nvim-lint.lua:14-15 |
-| YAML | yamllint | ❌ 未启用（已注释） | nvim-lint.lua:18-19 |
-| Lua | luacheck | ❌ 未启用（已注释） | nvim-lint.lua:25 |
-| Markdown | markdownlint | ❌ 未启用（已注释） | nvim-lint.lua:35 |
-| Dockerfile | hadolint | ❌ 禁用（`dockerfile = {}`） | nvim-lint.lua:38 |
-
-## 启用更多 Linters
-
-要启用被注释的 linters，需要两个步骤：
-
-### 1. 通过 Mason 安装工具
-```vim
-:MasonInstall shellcheck yamllint luacheck markdownlint hadolint
-```
-
-### 2. 在配置中启用
-编辑 `lua/plugins/nvim-lint.lua`，取消对应行的注释：
-
-```lua
-lint.linters_by_ft = {
-  go = { "golangcilint" },
-  bash = { "shellcheck" },        -- 取消注释
-  sh = { "shellcheck" },          -- 取消注释
-  yaml = { "yamllint" },          -- 取消注释
-  yml = { "yamllint" },           -- 取消注释
-  lua = { "luacheck" },           -- 取消注释
-  markdown = { "markdownlint" },  -- 取消注释
-}
-```
+| Go | golangci-lint | ✅ 启用（系统安装） | nvim-lint.lua |
 
 ## 常见问题排查
 
@@ -182,25 +107,18 @@ rm -rf ~/.local/share/nvim/mason
 
 ## 配置文件位置
 
+- **自动安装清单**: `lua/configs/tools.lua`
 - **Mason 配置**: `lua/plugins/mason.lua`
 - **Linter 配置**: `lua/plugins/nvim-lint.lua`
-- **LSP 配置**: `lua/plugins/lsp.lua`（server 列表在此，逐服务器配置在 `lua/lsp/`）
+- **LSP 配置**: `lua/plugins/lsp.lua`（文件类型到服务器的映射在此，逐服务器配置在 `lua/lsp/`）
 - **格式化配置**: `lua/plugins/conform.lua`
 
 ## 添加新语言支持
 
 ### 1. 添加 LSP 服务器
-```lua
--- 在 lua/plugins/mason.lua 的 mason-lspconfig spec 里（用 lspconfig 服务器名）
-ensure_installed = {
-  "gopls",
-  "lua_ls",
-  -- 添加新的 LSP 服务器
-  "pyright",     -- Python
-}
-```
+在 `lua/configs/tools.lua` 的 `lsp_servers` 里加一行（用 lspconfig 服务器名，如 `"pyright"`）。
 
-装上还不够 —— `automatic_enable` 已关闭，**必须同时把服务器名加入 `lua/plugins/lsp.lua` 的 `servers` 列表**才会真正启用。逐服务器的自定义配置放在 `lua/lsp/<name>.lua`，详见 `lua/lsp/README.md`。
+装上还不够 —— `automatic_enable` 已关闭，**必须同时在 `lua/plugins/lsp.lua` 的 `ft_to_servers` 表里把文件类型映射到该服务器**才会真正启用。逐服务器的自定义配置放在 `lua/lsp/<name>.lua`，详见 `lua/lsp/README.md`。
 
 ### 2. 添加 Linter
 ```lua
@@ -214,16 +132,7 @@ lint.linters_by_ft = {
 ```
 
 ### 3. 添加格式化工具
-```lua
--- 在 lua/plugins/mason.lua 的 mason.nvim config 函数里（用 mason 包名）
-local ensure_installed = {
-  "gofumpt",
-  "stylua",
-  -- 添加新的格式化工具
-  "black",       -- Python
-  "isort",       -- Python imports
-}
-```
+在 `lua/configs/tools.lua` 的 `mason_tools` 里加一行（用 mason 包名，如 `"black"`）。
 
 装完还要在 `lua/plugins/conform.lua` 的 `formatters_by_ft` 里挂到对应文件类型上，否则只是装了不用。
 
