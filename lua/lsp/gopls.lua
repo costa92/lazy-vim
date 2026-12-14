@@ -33,7 +33,7 @@ return {
   init_options = {
     usePlaceholders = true
   },
-  on_attach = function(client, bufnr)
+  on_attach = function(client)
     -- 确保 gopls 的格式化功能启用（由 Conform 管理）
     client.server_capabilities.documentFormattingProvider = true
   end

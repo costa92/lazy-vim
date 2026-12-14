@@ -93,7 +93,7 @@ return {
         use_popups_for_input = true,    -- 使用弹出窗口获取输入
         log_level = "warn",             -- 减少日志级别
         log_to_file = false,            -- 禁用文件日志
-        
+
         -- 最小化事件处理器，只保留核心功能
         event_handlers = {
           {
@@ -137,7 +137,7 @@ return {
             folder_closed = "",
             folder_open = "",
             folder_empty = "",
-            provider = function(icon, node, state) -- default icon provider utilizes nvim-web-devicons if available
+            provider = function(icon, node) -- default icon provider utilizes nvim-web-devicons if available
               if node.type == "file" or node.type == "terminal" then
                 local success, web_devicons = pcall(require, "nvim-web-devicons")
                 local name = node.type == "terminal" and "terminal" or node.name
@@ -379,7 +379,7 @@ return {
             enabled = false, -- 完全禁用自动跟随，防止 gd 跳转时切换项目目录
             leave_dirs_open = false,
           },
-          
+
           group_empty_dirs = true, -- when true, empty folders will be grouped together
           show_unloaded = true,
           window = {

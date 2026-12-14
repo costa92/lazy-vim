@@ -5,10 +5,10 @@ return {
   cmd = "ToggleTerm",
   keys = { { "<c-t>", mode = { "n", "t" }, desc = "ToggleTerm" } },
   config = function()
-    require("toggleterm").setup({  
+    require("toggleterm").setup({
       open_mapping = [[<c-t>]],  -- 改用 ctrl-t 作为快捷键
-      start_in_insert = true,     
+      start_in_insert = true,
       direction = "float"    -- tab, float, vertical
-    })  
-  end  
+    })
+  end
 }

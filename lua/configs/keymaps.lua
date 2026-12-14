@@ -87,7 +87,7 @@ vim.keymap.set("n", "gd", function()
     )
   end
   -- normal! 不再走映射，避免递归触发本函数
-  pcall(vim.cmd, "normal! gd")
+  pcall(function() vim.cmd("normal! gd") end)
 end, { desc = "[LSP] Go to Definition（未就绪时提示并回落）" })
 
 -- LSP 导航快捷键 - 只在支持 LSP 的 buffer 中生效，排除 Neo-tree

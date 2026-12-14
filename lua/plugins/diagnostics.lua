@@ -42,8 +42,8 @@ return {
       pinned = false,
       warn_no_results = false,
       open_no_results = false,
-      win = { 
-        size = { height = 0.3 } 
+      win = {
+        size = { height = 0.3 }
       },
       preview = {
         type = "split",
